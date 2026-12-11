@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Ma Cave</title>
-<meta name="claude:search" content="Application de cave à vin pour iPhone : un casier en bois en relief montre chaque bouteille, une photo d'étiquette ajoute le vin, une fiche donne domaine, année, cépages et accords mets-vins. Un onglet propose les trois meilleures bouteilles de la cave pour un plat. Ambiance sombre de cave, bois et or.">
+<meta name="claude:search" content="Application de cave à vin pour iPhone : une vitrine éclairée sur étagères en bois montre chaque bouteille par région, une photo d'étiquette ajoute le vin, une fiche donne domaine, année, cépages et accords mets-vins. Un onglet propose les trois meilleures bouteilles de la cave pour un plat. Ambiance sombre de cave, bois et or.">
 <meta name="theme-color" content="#120a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,20 +39,44 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .sub{color:var(--mute);font-size:16px;margin:6px 0 18px}
 .sub b{color:var(--gold2);font-weight:600}
 .gear{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line)}
-.wheel{position:relative;isolation:isolate;z-index:0;margin:4px -18px 10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-.tier{position:relative;height:390px}
-.tier+.tier{margin-top:-24px}
-.disc{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.04) 60%,rgba(255,255,255,.1)),linear-gradient(180deg,rgba(212,178,122,.12),rgba(120,160,170,.08));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 10px 0 -1px rgba(200,225,230,.12),0 11px 0 0 rgba(255,255,255,.18),0 30px 40px -10px rgba(0,0,0,.7)}
-.rod{position:absolute;left:50%;width:34px;height:12px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6e3b8,#b08a4a 60%,#6a4c22);box-shadow:0 2px 4px rgba(0,0,0,.6)}
-.btl{position:absolute;left:0;top:0;padding:0;transform-origin:50% 100%;will-change:transform}
-.btl img.web,.thumb img.web,.pick img.web{border-radius:6px;background:#fff;padding:2px}
-.btl img.card{width:150px;object-fit:cover;border-radius:14px;border:4px solid #f3ead8;box-shadow:0 14px 24px rgba(0,0,0,.6)}
-.thumb img.card{width:52px;height:72px;object-fit:cover;border-radius:8px;border:2px solid #f3ead8}
-.btl img,.btl svg{display:block;height:230px;width:auto;-webkit-box-reflect:below 1px linear-gradient(transparent 72%,rgba(255,255,255,.22));pointer-events:none}
-.btl .n{position:absolute;top:8px;right:-12px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:#2a160c;font:700 14px/26px var(--sans);text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;padding:0 24px}
-.cap b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1}
-.cap span{color:var(--mute);font-size:15px}
+.back{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:18px;min-height:44px;margin:-6px 0 2px -6px}
+.cat{position:relative;display:flex;align-items:center;width:100%;height:176px;margin-bottom:14px;border-radius:26px;overflow:hidden;text-align:left;padding:0 0 0 22px;border:1px solid rgba(255,225,180,.12);box-shadow:0 20px 40px -20px #000;animation:fade .5s both}
+.cat .ct{position:relative;z-index:20;display:block;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.cat b{display:block;font:600 38px/1 var(--serif);color:#fff6ea}
+.cat i{display:block;font-style:normal;color:rgba(255,240,220,.75);font-size:15px;margin-top:8px}
+.cat .cb{position:absolute;right:26px;bottom:-8px;height:170px;width:44%}
+.cat .cb img{position:absolute;bottom:0;right:calc(var(--i)*19%);height:calc(165px - var(--i)*14px);filter:drop-shadow(0 10px 10px rgba(0,0,0,.6)) brightness(calc(1 - var(--i)*.12));z-index:calc(10 - var(--i))}
+.cat .go{position:absolute;right:12px;top:12px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;font-size:22px}
+.cat.empty{opacity:.45;height:96px}
+.shh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;padding:0 20px 10px;text-align:left}
+.shh h2{font-size:30px;color:var(--gold2);flex:1 1 auto}
+.shh span{color:var(--mute);font-size:14px}
+.shh em{font-style:normal;color:var(--gold);font-size:15px;flex-basis:100%}
+.subh{font-size:22px;color:var(--gold2);margin:18px 0 8px}
+.thumb.thb{width:60px;height:112px}
+.thumb.thb img{width:60px;height:112px}
+.thumb.thb img.card{width:60px;height:96px;object-fit:cover;border-radius:8px;border:2px solid #f3ead8}
+.ap{display:inline-block;margin-top:6px;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
+.ap.good{color:#a8e0b4;border-color:rgba(120,200,140,.4)}.ap.wait{color:var(--gold2)}.ap.late{color:#ffb0a8;border-color:rgba(229,72,77,.4)}
+.wheel{margin:6px -18px 8px}
+#v-cave:has(.cat) .wheel{margin:6px 0 8px}
+.shelf{margin-bottom:26px}
+.shelf header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 20px 8px}
+.shelf h2{font-size:28px;color:var(--gold2)}
+.shelf header span{color:var(--mute);font-size:14px;white-space:nowrap}
+.row-s{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:0 14px;gap:0;scrollbar-width:none;background:linear-gradient(180deg,#160b0d,#24130f 70%,#1a0e0b);border-top:1px solid rgba(255,220,170,.06);box-shadow:inset 0 18px 30px -12px #000,inset 0 -10px 20px -10px #000}
+.row-s::-webkit-scrollbar{display:none}
+.niche{flex:none;width:112px;height:330px;position:relative;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;animation:fade .6s both;border-right:1px solid rgba(0,0,0,.35)}
+.niche .spot{position:absolute;inset:0 0 70px;background:radial-gradient(60% 55% at 50% 0,rgba(255,214,150,.38),rgba(255,190,120,.08) 55%,transparent 75%),radial-gradient(40% 30% at 50% 92%,rgba(255,200,140,.16),transparent 70%)}
+.niche .bt{position:relative;z-index:1;height:230px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:-2px}
+.niche .bt img,.niche .bt svg{max-height:225px;max-width:98px;width:auto;height:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7));transition:transform .3s}
+.niche .bt img.card{height:225px;width:96px;max-height:none;max-width:none;object-fit:cover;border-radius:10px;border:3px solid #f3ead8}
+.niche:active .bt img{transform:translateY(-6px) scale(1.03)}
+.plank{position:relative;z-index:2;width:100%;height:16px;background:linear-gradient(180deg,#8a5a34,#5a3720 45%,#3a2214);box-shadow:0 8px 14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,170,.35)}
+.nl{height:66px;width:100%;padding:8px 8px 0;text-align:center;display:block;background:#140a0c}
+.nl b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 15px/1.15 var(--serif);color:var(--ink)}
+.nl i{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nq{position:absolute;z-index:3;top:62px;right:12px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:#2a160c;font:700 13px/26px var(--sans);text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.5)}
 .hint2{text-align:center;color:var(--mute);font-size:14px;margin:0 0 18px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:2px 18px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -78,14 +102,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .empty h2{color:var(--ink);font-size:30px;margin-bottom:8px}
 </style>
 <section class="view on" id="v-cave">
+  <div id="backwrap"></div>
   <div class="top">
     <h1>Ma cave</h1>
     <button class="gear" id="gear" aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <p class="sub" id="stats"></p>
-  <div class="wheel" id="wheel" aria-label="Roue de la cave : faites glisser pour tourner"></div>
-  <p class="hint2" id="hint2">Faites tourner la roue avec le doigt · touchez une bouteille</p>
-  <div class="chips" id="chips"></div>
+  <div class="wheel" id="wheel"></div>
   <div class="list" id="list"></div>
   <p class="hint" id="hint">Glissez une bouteille vers la gauche pour la retirer</p>
 </section>
@@ -209,6 +232,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .set h2{font-size:34px;margin:0 0 6px}
 .set p{color:var(--mute);font-size:15px}
 .set .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.set textarea{width:100%;color:var(--ink)}
 .set input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:0 14px;font-size:16px}
 </style>
 <div class="veil" id="veil"></div>
@@ -294,60 +318,53 @@ v.classList.add('on');d.classList.add('on');d.querySelector('.no').focus()})}
 
 /* ---------- navigation ---------- */
 function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));window.scrollTo(0,0);if(v==='add')addStart();if(v==='cave')renderCave()}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{go(t.dataset.v);if(t.dataset.v==='add')$('#cam').click()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='cave')nav={c:null,r:null};go(t.dataset.v);if(t.dataset.v==='add')$('#cam').click()});
 
-/* ---------- MA CAVE ---------- */
-function sorted(){return wines.filter(w=>filter==='tout'||w.couleur===filter).sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
+/* ---------- MA CAVE : catégories › régions › liste ---------- */
+function sorted(){return wines.slice().sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
+const CATS=[{k:'rouge',l:'Rouges',bg:'radial-gradient(120% 140% at 85% 100%,#7a1428,#3a0a14 55%,#1c070b)'},{k:'blanc',l:'Blancs',bg:'radial-gradient(120% 140% at 85% 100%,#8a7432,#3a3014 55%,#1a160a)'},{k:'rose',l:'Rosés',bg:'radial-gradient(120% 140% at 85% 100%,#b0606c,#4a1e26 55%,#1e0c10)'},{k:'effervescent',l:'Champagnes',bg:'radial-gradient(120% 140% at 85% 100%,#a8843e,#3a2c12 55%,#120d06)'},{k:'liquoreux',l:'Liquoreux',bg:'radial-gradient(120% 140% at 85% 100%,#a8661a,#3a240a 55%,#140c04)'}];
+function macro(w){const r=(w.region||'').toLowerCase();
+  for(const [k,l] of [['bourgogne','Bourgogne'],['bordeaux','Bordeaux'],['rhône','Vallée du Rhône'],['rhone','Vallée du Rhône'],['loire','Loire'],['languedoc','Languedoc'],['provence','Provence'],['champagne','Champagne'],['alsace','Alsace']])if(r.includes(k))return l;
+  return w.region?w.region.split(' · ')[0]:'Autres'}
+function subreg(w){const p=(w.region||'').split(' · ');return p[1]||(/(nord|sud)/i.test(p[0])?p[0]:'')}
+let nav={c:null,r:null};
+const cnt=ws=>ws.reduce((s,w)=>s+(+w.qty||0),0);
+const plural=(n,a)=>`${n} ${a}${n>1?'s':''}`;
+const hasPic=w=>/^(data:|photos\/)/.test(String(w.photo||''));
+function niche(w,i){return `<button class="niche" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span><span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc([w.annee,w.cuvee].filter(Boolean).join(' · '))}</i></span></button>`}
+function backBtn(label){return `<button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>${esc(label)}</button>`}
+function kick(){}
 function renderCave(){
-  const tot=wines.reduce((s,w)=>s+(+w.qty||0),0);
-  $('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteille${tot>1?'s':''} · <b>${wines.length}</b> vin${wines.length>1?'s':''} différent${wines.length>1?'s':''}`:'Votre cave est vide pour le moment';
-  const L=sorted();
-  buildWheel(L);
-  const counts={};wines.forEach(w=>counts[w.couleur]=(counts[w.couleur]||0)+(+w.qty||0));
-  $('#chips').innerHTML=`<button class="chip ${filter==='tout'?'on':''}" data-f="tout">Tout</button>`+ORDER.filter(c=>counts[c]).map(c=>`<button class="chip ${filter===c?'on':''}" data-f="${c}"><span class="dot" style="--g:${COL[c].g};--g2:${COL[c].g2}"></span>${COL[c].l} ${counts[c]}</button>`).join('');
-  $('#list').innerHTML=L.length?L.map(w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span></span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`).join(''):`<div class="empty"><h2>Une cave à remplir</h2>Appuyez sur le bouton doré en bas et photographiez une bouteille.</div>`;
-  $('#hint').style.display=L.length?'':'none';$('#hint2').style.display=L.length?'':'none';
-  document.querySelectorAll('#list .row').forEach(bindSwipe);
-}
-$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){filter=c.dataset.f;rot=0;renderCave()}});
-/* ---------- la roue en verre ---------- */
-let rot=0,vel=0,raf=0,idle=true,N=5,drag=false,x0=0,r0=0,lastX=0,lastT=0,moved=0,target=null,LEN=0;
-function buildWheel(L){const wh=$('#wheel');LEN=L.length;
-  if(!L.length){wh.innerHTML='';return}
-  N=Math.max(Math.min(L.length,12),5);rot=((rot%LEN)+LEN)%LEN;
-  wh.innerHTML=`<div class="tier"><div class="disc"></div><div class="rod"></div>${L.map((w,i)=>`<button class="btl" data-id="${w.id}" data-i="${i}" aria-label="${esc(title(w))}">${visual(w)}${w.qty>1?`<span class="n">${w.qty}</span>`:''}</button>`).join('')}<div class="cap"></div></div>`;layout()}
-function geo(){const W=$('#wheel').clientWidth||360,Rx=Math.min(W*.4,210);return{W,Rx,Rz:Rx*.24,step:2*Math.PI/N}}
-const wrapD=(i)=>{let d=(i-rot)%LEN;if(d<-LEN/2)d+=LEN;if(d>=LEN/2)d-=LEN;return d};
-function layout(){const {W,Rx,Rz,step}=geo();const tr=document.querySelector('#wheel .tier');if(!tr)return;const cy=tr.clientHeight-118;
-  const d=tr.querySelector('.disc');d.style.width=(Rx*2+70)+'px';d.style.height=(Rz*2+44)+'px';d.style.top=(cy-Rz-22)+'px';
-  const rod=tr.querySelector('.rod');rod.style.top=(cy-6)+'px';rod.style.zIndex=50;
-  let best=null,bz=-2;const lim=LEN>12?3.6:LEN;
-  tr.querySelectorAll('.btl').forEach(b=>{const dd=wrapD(+b.dataset.i);if(Math.abs(dd)>lim){b.style.visibility='hidden';return}b.style.visibility='';
-    const a=dd*step,x=Math.sin(a),z=Math.cos(a),k=(z+1)/2,sc=.48+.52*k,fade=LEN>12?Math.max(0,Math.min(1,(lim-Math.abs(dd))/1.1)):1;
-    b.style.transform=`translate(${(W/2+x*Rx).toFixed(1)}px,${(cy+z*Rz).toFixed(1)}px) translate(-50%,-100%) scale(${sc.toFixed(3)})`;
-    b.style.zIndex=Math.round(k*100);b.style.filter=`brightness(${(.4+.6*k).toFixed(2)})`;b.style.opacity=fade.toFixed(2);
-    if(z>bz){bz=z;best=b}});
-  const cap=tr.querySelector('.cap'),w=best&&bz>.7&&wines.find(x=>x.id===best.dataset.id);
-  if(!w){cap.dataset.id='';cap.innerHTML='';return}
-  if(cap.dataset.id!==w.id){cap.dataset.id=w.id;const pos=(+best.dataset.i)+1;cap.innerHTML=`<b>${esc(title(w))}</b><span>${esc([w.cuvee,w.annee].filter(Boolean).join(' · '))} · ${+w.qty||0} bout.${LEN>12?` · ${pos}/${LEN}`:''}</span>`}}
-function loop(){raf=0;let go=false;
-  if(drag){}else if(idle){rot+=.004;go=true}
-  else if(Math.abs(vel)>.003){rot+=vel;vel*=.92;go=true}
-  else{const t=target!=null?target:Math.round(rot),d=t-rot;if(Math.abs(d)>.002){rot+=d*.16;go=true}else{rot=t;target=null}}
-  layout();if(go)raf=requestAnimationFrame(loop)}
-function kick(){if(!raf)raf=requestAnimationFrame(loop)}
-{const wh=$('#wheel');
-  wh.addEventListener('pointerdown',e=>{drag=true;idle=false;target=null;vel=0;x0=lastX=e.clientX;lastT=performance.now();r0=rot;moved=0});
-  wh.addEventListener('pointermove',e=>{if(!drag)return;const {Rx,step}=geo(),px=Rx*step*.9;
-    moved=Math.max(moved,Math.abs(e.clientX-x0));if(moved<6)return;
-    rot=r0-(e.clientX-x0)/px;const now=performance.now();vel=-(e.clientX-lastX)/px*16/Math.max(now-lastT,1);lastX=e.clientX;lastT=now;layout()});
-  const up=e=>{if(!drag)return;drag=false;
-    if(moved<6){const cap=e.target.closest('.cap'),b=e.target.closest('.btl');
-      if(cap&&cap.dataset.id)openWine(cap.dataset.id);
-      else if(b){const i=+b.dataset.i,t=rot+wrapD(i);if(Math.abs(t-rot)<.3)openWine(b.dataset.id);else target=t}}
-    vel=Math.max(-.35,Math.min(.35,vel));kick()};
-  wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',()=>{drag=false;kick()});
-  addEventListener('resize',layout);setTimeout(()=>{idle=false;kick()},7000)}
+  const box=$('#wheel'),tot=cnt(wines);
+  if(nav.c&&!wines.some(w=>w.couleur===nav.c))nav={c:null,r:null};
+  if(nav.r&&!wines.some(w=>w.couleur===nav.c&&macro(w)===nav.r))nav.r=null;
+  $('#hint').style.display=nav.r?'':'none';$('#list').innerHTML='';
+  $('#v-cave .top h1').textContent=nav.r||(nav.c?CATS.find(c=>c.k===nav.c).l:'Ma cave');
+  $('#backwrap').innerHTML=nav.r?backBtn(CATS.find(c=>c.k===nav.c).l):nav.c?backBtn('Ma cave'):'';
+  if(!nav.c){ /* accueil : grandes catégories */
+    $('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteilles · <b>${wines.length}</b> vins`:'Votre cave est vide pour le moment';
+    box.innerHTML=CATS.filter(c=>c.k!=='liquoreux'||wines.some(w=>w.couleur==='liquoreux')).map(c=>{const ws=wines.filter(w=>w.couleur===c.k);
+      const pics=ws.filter(hasPic).filter(w=>!w.photo_full).sort((a,b)=>(+b.qty||0)-(+a.qty||0)).slice(0,4);
+      return `<button class="cat${ws.length?'':' empty'}" data-c="${c.k}" style="background:${c.bg}"><span class="ct"><b>${esc(c.l)}</b><i>${ws.length?`${plural(cnt(ws),'bouteille')} · ${plural(ws.length,'vin')}`:'Aucun pour l’instant'}</i></span><span class="cb">${pics.map((w,i)=>`<img src="${esc(w.photo)}" alt="" style="--i:${i}">`).join('')}</span>${ws.length?'<span class="go">›</span>':''}</button>`}).join('');
+    return}
+  const inC=wines.filter(w=>w.couleur===nav.c);
+  if(!nav.r){ /* niveau 2 : les régions, en vitrine */
+    $('#stats').innerHTML=`<b>${cnt(inC)}</b> bouteilles · <b>${inC.length}</b> vins`;
+    const g={};sorted().filter(w=>w.couleur===nav.c).forEach(w=>{(g[macro(w)]=g[macro(w)]||[]).push(w)});
+    box.innerHTML=Object.keys(g).sort((a,b)=>cnt(g[b])-cnt(g[a])).map(r=>`<section class="shelf"><button class="shh" data-r="${esc(r)}"><h2>${esc(r)}</h2><span>${plural(g[r].length,'vin')} · ${cnt(g[r])} bout.</span><em>Voir la liste ›</em></button><div class="row-s">${g[r].map(niche).join('')}</div></section>`).join('');
+    return}
+  /* niveau 3 : la liste de la région */
+  const L=sorted().filter(w=>w.couleur===nav.c&&macro(w)===nav.r);
+  $('#stats').innerHTML=`<b>${cnt(L)}</b> bouteilles · <b>${L.length}</b> vins`;box.innerHTML='';
+  let last=null,h='';
+  for(const w of L){const s=subreg(w);if(s&&s!==last){h+=`<h3 class="subh">${esc(s)}</h3>`;last=s}
+    h+=`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`}
+  $('#list').innerHTML=h;document.querySelectorAll('#list .row').forEach(bindSwipe)}
+function goNav(n){nav=n;renderCave();window.scrollTo({top:0})}
+$('#wheel').addEventListener('click',e=>{const c=e.target.closest('.cat');if(c&&!c.classList.contains('empty')){goNav({c:c.dataset.c,r:null});return}
+  const h=e.target.closest('.shh');if(h){goNav({c:nav.c,r:h.dataset.r});return}
+  const n=e.target.closest('.niche');if(n)openWine(n.dataset.id)});
+$('#backwrap').addEventListener('click',e=>{if(e.target.closest('#back'))goNav(nav.r?{c:nav.c,r:null}:{c:null,r:null})});
 /* glisser pour supprimer */
 function closeRows(except){document.querySelectorAll('.row.open').forEach(r=>{if(r!==except){r.classList.remove('open');r.querySelector('.fg').style.transform=''}})}
 function bindSwipe(row){const fg=row.querySelector('.fg');let x0,y0,lock,dx=0,base=0,id;
@@ -383,6 +400,7 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
     ${info.length?`<div class="grid">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
     ${w.photo_note&&!isReal(w)?`<p class="sub" style="font-size:13px;margin:-8px 0 16px">${esc(w.photo_note)}</p>`:''}
     ${w.note?`<div class="err" style="background:rgba(212,178,122,.1);border-color:var(--line);color:var(--gold2)">À vérifier : ${esc(w.note)}</div>`:''}
+    <button class="ghost" id="edit1">Modifier les infos</button>
     <button class="ghost" id="rephoto">${w.photo&&!String(w.photo).startsWith('bouteilles/')?'Reprendre la photo':'Photographier cette bouteille'}</button>
     <button class="dangerlink" id="rm">Retirer ce vin de ma cave</button>
   </div>`);
@@ -391,10 +409,31 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
   $('#open1').onclick=async()=>{if((+w.qty||0)<=1){const ok=await confirmBox({titre:'C\'était la dernière !',texte:'Retirer ce vin de la cave ?',oui:'Oui, la retirer',non:'Non, la garder',icone:false});if(ok){wines=wines.filter(x=>x.id!==w.id);await dbDel(w.id);closeSheet();renderCave();toast('Santé ! 🍷')}return}
     await setQty(w,w.qty-1);toast(`Santé ! Il en reste ${w.qty}`)};
   $('#rm').onclick=()=>askDelete(w.id);
+  $('#edit1').onclick=()=>editWine(w.id);
   $('#rephoto').onclick=()=>{photoFor=w.id;loadBGR();$('#cam').click()};
 }
 async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o)o.textContent=q;vibrate();renderCave()}
 
+/* ---------- modifier une fiche ---------- */
+function editWine(id){const w=wines.find(x=>x.id===id);if(!w)return;
+  const F=[['nom','Nom du vin'],['cuvee','Cuvée'],['domaine','Domaine'],['appellation','Appellation'],['region','Région'],['cepages','Cépages'],['temperature','Température de service']];
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Modifier la fiche</h2>
+  <div class="form">${F.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(w[k]||'')}"></label>`).join('')}
+  <div class="two"><label>Année<input data-k="annee" inputmode="numeric" value="${esc(w.annee||'')}"></label>
+  <label>Couleur<select data-k="couleur">${ORDER.map(c=>`<option value="${c}" ${w.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
+  <div class="two"><label>À boire à partir de<input data-k="garde_de" inputmode="numeric" value="${esc(w.garde_de||'')}"></label>
+  <label>Jusqu'en<input data-k="garde_a" inputmode="numeric" value="${esc(w.garde_a||'')}"></label></div>
+  <label>Accords (un plat par ligne)<textarea data-k="accords" rows="5" style="border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:12px 14px;font-size:17px">${esc((w.accords||[]).join('\n'))}</textarea></label>
+  <label>En bouche<textarea data-k="degustation" rows="3" style="border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:12px 14px;font-size:17px">${esc(w.degustation||'')}</textarea></label>
+  <label>Remarque<input data-k="note" value="${esc(w.note||'')}"></label></div>
+  <button class="big" id="esave">Enregistrer</button><button class="ghost" id="ecancel">Annuler</button></div>`);
+  $('#sheet .x').onclick=()=>openWine(id);$('#ecancel').onclick=()=>openWine(id);
+  $('#esave').onclick=async()=>{document.querySelectorAll('#sheet [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value.trim();
+      if(k==='accords')v=v.split('\n').map(s=>s.trim()).filter(Boolean);
+      else if(['annee','garde_de','garde_a'].includes(k))v=parseInt(v)||null;
+      w[k]=v});
+    if(!w.nom&&!w.domaine){toast('Indiquez au moins le nom du vin');return}
+    await dbPut(w);renderCave();toast('Fiche enregistrée');openWine(id)}}
 /* ---------- AJOUTER ---------- */
 let add={};
 function addStart(){add={};$('#addbox').innerHTML=`<div class="hero"><h1>Nouvelle bouteille</h1><p>Prenez la bouteille entière, debout, étiquette face à vous. Je m'occupe du reste.</p>
