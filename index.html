@@ -121,6 +121,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .snap{width:100%;min-height:200px;border-radius:28px;display:grid;place-items:center;gap:10px;padding:30px;background:radial-gradient(120% 120% at 50% 0,#f3dcaa,#c9a15e 60%,#a27b3c);color:#2a160c;font:600 22px var(--sans);box-shadow:0 20px 40px -18px rgba(212,178,122,.6),inset 0 1px 0 rgba(255,255,255,.5)}
 .snap span{display:block}
 .alt{display:flex;justify-content:center;gap:24px;margin-top:20px}
+.lib{display:flex;align-items:center;justify-content:center;gap:10px;height:62px;font-size:18px;margin-top:14px}
+.tips{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:18px;font-size:16px}
+.tips>b{font-family:var(--serif);font-size:22px;color:var(--gold2)}
+.tips ul{margin:8px 0 0;padding-left:20px;color:#e9dccb}.tips li{margin:5px 0}
 .link{color:var(--gold);font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px}
 .scan{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/4;max-height:56vh;margin:0 auto 18px;background:#000}
 .scan img{width:100%;height:100%;object-fit:cover}
@@ -318,7 +322,7 @@ v.classList.add('on');d.classList.add('on');d.querySelector('.no').focus()})}
 
 /* ---------- navigation ---------- */
 function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));window.scrollTo(0,0);if(v==='add')addStart();if(v==='cave')renderCave()}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='cave')nav={c:null,r:null};go(t.dataset.v);if(t.dataset.v==='add')$('#cam').click()});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='cave')nav={c:null,r:null};go(t.dataset.v)});
 
 /* ---------- MA CAVE : catégories › régions › liste ---------- */
 function sorted(){return wines.slice().sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
@@ -410,7 +414,7 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
     await setQty(w,w.qty-1);toast(`Santé ! Il en reste ${w.qty}`)};
   $('#rm').onclick=()=>askDelete(w.id);
   $('#edit1').onclick=()=>editWine(w.id);
-  $('#rephoto').onclick=()=>{photoFor=w.id;loadBGR();$('#cam').click()};
+  $('#rephoto').onclick=()=>photoChoice(w.id);
 }
 async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o)o.textContent=q;vibrate();renderCave()}
 
@@ -438,7 +442,7 @@ function editWine(id){const w=wines.find(x=>x.id===id);if(!w)return;
 let add={};
 function addStart(){add={};$('#addbox').innerHTML=`<div class="hero"><h1>Nouvelle bouteille</h1><p>Prenez la bouteille entière, debout, étiquette face à vous. Je m'occupe du reste.</p>
   <button class="snap" id="snap"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photographier la bouteille</span></button>
-  <div class="alt"><button class="link" id="fromlib">Choisir une photo</button><button class="link" id="manual">Sans photo</button></div></div>`;
+  <button class="ghost lib" id="fromlib"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-6-6-9 9"/></svg>Choisir une photo déjà prise</button><div class="tips"><b>Pour une belle photo</b><ul><li>La bouteille <b>entière</b>, debout, étiquette face à vous</li><li>Devant un <b>fond uni</b> (mur clair, nappe) sans autre objet autour</li><li>Une bonne lumière, <b>sans flash</b> ni reflet sur l'étiquette</li><li>Cadrez du bouchon jusqu'au fond de la bouteille</li></ul></div><div class="alt"><button class="link" id="manual">Ajouter sans photo</button></div></div>`;
   $('#snap').onclick=()=>$('#cam').click();loadBGR();$('#fromlib').onclick=()=>$('#lib').click();$('#manual').onclick=()=>showFound({},null)}
 let photoFor=null,seance=false;
 ['cam','lib'].forEach(i=>$('#'+i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const id=photoFor;photoFor=null;if(!f)return;id?replacePhoto(id,f):handlePhoto(f)}));
@@ -448,6 +452,12 @@ async function replacePhoto(id,file){const w=wines.find(x=>x.id===id);if(!w)retu
   let cut=null;try{const im=await cutout(mid);cut=finishCut(im,null)}catch(e){console.warn(e)}
   w.photo=cut||mid;await dbPut(w);renderCave();vibrate();
   if(seance){nextSeance()}else{toast('Photo mise à jour');openWine(id)}}
+function photoChoice(id){loadBGR();const d=$('#dlg'),v=$('#veil2');
+  d.innerHTML=`<h3>Photo de la bouteille</h3>${TIPS_SHORT}<div class="btns"><button class="yes" style="background:var(--gold);color:#2a160c" id="pc1">Prendre une photo</button><button class="no" id="pc2">Choisir une photo déjà prise</button><button class="no" id="pc3" style="border:0;color:var(--mute)">Annuler</button></div>`;
+  const close=()=>{d.classList.remove('on');v.classList.remove('on')};
+  $('#pc1').onclick=()=>{close();photoFor=id;$('#cam').click()};$('#pc2').onclick=()=>{close();photoFor=id;$('#lib').click()};$('#pc3').onclick=close;v.onclick=close;
+  v.classList.add('on');d.classList.add('on')}
+const TIPS_SHORT='<p style="font-size:15px">Bouteille entière, debout, devant un fond uni, sans flash.</p>';
 /* séance photo : on passe les vins un par un */
 const noPhoto=w=>!isReal(w);
 function nextSeance(){const todo=sorted().filter(w=>noPhoto(w)&&!seanceSkip.has(w.id)),done=wines.length-wines.filter(noPhoto).length;
@@ -457,9 +467,9 @@ function nextSeance(){const todo=sorted().filter(w=>noPhoto(w)&&!seanceSkip.has(
     <p style="margin:0 0 6px">Séance photo · ${done} / ${wines.length} faites</p>
     <div class="dhero seh" style="margin:0 -20px 8px;height:250px;--glow:${C(w).glow}">${visual(w)}</div>
     <h2 style="margin-top:6px">${esc(title(w))}</h2><p style="font-size:17px">${esc(subline(w))}</p>
-    <button class="big" id="sp">Photographier cette bouteille</button><button class="ghost" id="ss">Passer</button></div>`);
+    <button class="big" id="sp">Prendre une photo</button><button class="ghost" id="sl">Choisir une photo déjà prise</button><button class="ghost" id="ss">Passer</button>${TIPS_SHORT}</div>`);
   $('#sheet .x').onclick=()=>{seance=false;closeSheet()};
-  $('#sp').onclick=()=>{photoFor=w.id;$('#cam').click()};
+  $('#sp').onclick=()=>{photoFor=w.id;$('#cam').click()};$('#sl').onclick=()=>{photoFor=w.id;$('#lib').click()};
   $('#ss').onclick=()=>{seanceSkip.add(w.id);nextSeance()}}
 const seanceSkip=new Set();
 
