@@ -610,12 +610,10 @@ async function gemini(content){
 /* ---------- RÉGLAGES ---------- */
 $('#gear').onclick=()=>{openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Réglages</h2>
   <div class="card"><b>Reconnaissance des bouteilles</b><p>Collez la clé reçue par message (une seule fois). Elle reste sur ce téléphone.</p><button class="big" id="kpaste">Coller la clé</button><input id="k" type="password" placeholder="ou tapez-la ici" value="${esc(S.key)}" autocomplete="off" style="margin-top:10px"><button class="ghost" id="ksave">Enregistrer</button><p id="kstate">${S.key?'✓ Reconnaissance activée':'Non activée : l\'ajout se fait alors à la main.'}</p></div>
-  <div class="card"><b>Séance photo</b><p>Prenez les bouteilles en photo une par une : la vraie photo détourée remplace le dessin.</p><button class="big" id="seance">Commencer</button></div>
   <div class="card"><b>Sauvegarde</b><p>Votre cave est enregistrée uniquement sur ce téléphone. Faites une sauvegarde de temps en temps.</p><button class="ghost" id="bk">Sauvegarder ma cave</button><button class="ghost" id="rs">Restaurer une sauvegarde</button></div></div>`);
   $('#sheet .x').onclick=closeSheet;
   $('#ksave').onclick=()=>{S.key=$('#k').value.trim();ls('mc_gmodel','');$('#kstate').textContent=S.key?'✓ Reconnaissance activée':'Non activée';toast('Enregistré')};
   $('#kpaste').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!/^(AIza|sk-ant)/.test(t)){toast('Copiez d\'abord la clé reçue par message');return}$('#k').value=t;S.key=t;ls('mc_gmodel','');$('#kstate').textContent='✓ Reconnaissance activée';toast('Clé enregistrée')}catch(e){toast('Appuyez longuement dans la case et choisissez Coller')}};
-  $('#seance').onclick=()=>{seance=true;seanceSkip.clear();filter='tout';loadBGR();nextSeance()};
   $('#bk').onclick=backup;$('#rs').onclick=()=>$('#restore').click()};
 async function backup(){const blob=new Blob([JSON.stringify(wines)],{type:'application/json'});const name=`ma-cave-${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.json`;
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Ma Cave'});return}}catch(e){if(e.name==='AbortError')return}
