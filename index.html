@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ma Cave</title>
+<meta name="claude:search" content="Application de cave à vin pour iPhone : un casier en bois en relief montre chaque bouteille, une photo d'étiquette ajoute le vin, une fiche donne domaine, année, cépages et accords mets-vins. Un onglet propose les trois meilleures bouteilles de la cave pour un plat. Ambiance sombre de cave, bois et or.">
+<meta name="theme-color" content="#120a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ma Cave">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a0c;--bg2:#1c1013;--card:#221418;--line:rgba(212,178,122,.16);--ink:#f4ece1;--mute:#a8968a;--gold:#d4b27a;--gold2:#f0d9a8;--red:#e5484d;--serif:"Cormorant Garamond",ui-serif,"New York",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{background:radial-gradient(120% 60% at 50% -10%,#3a1520 0,transparent 60%),var(--bg);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;letter-spacing:.2px}
+.view{display:none;padding:calc(var(--st) + 18px) 18px calc(110px + var(--sb));max-width:720px;margin:0 auto}
+.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ MA CAVE ============ -->
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
+.top h1{font-size:46px}
+.sub{color:var(--mute);font-size:16px;margin:6px 0 18px}
+.sub b{color:var(--gold2);font-weight:600}
+.gear{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line)}
+.wheel{position:relative;isolation:isolate;z-index:0;margin:4px -18px 10px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.tier{position:relative;height:390px}
+.tier+.tier{margin-top:-24px}
+.disc{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(60% 70% at 50% 40%,rgba(255,255,255,.16),rgba(255,255,255,.04) 60%,rgba(255,255,255,.1)),linear-gradient(180deg,rgba(212,178,122,.12),rgba(120,160,170,.08));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 10px 0 -1px rgba(200,225,230,.12),0 11px 0 0 rgba(255,255,255,.18),0 30px 40px -10px rgba(0,0,0,.7)}
+.rod{position:absolute;left:50%;width:34px;height:12px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6e3b8,#b08a4a 60%,#6a4c22);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+.btl{position:absolute;left:0;top:0;padding:0;transform-origin:50% 100%;will-change:transform}
+.btl img,.btl svg{display:block;height:230px;width:auto;-webkit-box-reflect:below 1px linear-gradient(transparent 72%,rgba(255,255,255,.22));pointer-events:none}
+.btl .n{position:absolute;top:8px;right:-12px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:#2a160c;font:700 14px/26px var(--sans);text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;padding:0 24px}
+.cap b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1}
+.cap span{color:var(--mute);font-size:15px}
+.hint2{text-align:center;color:var(--mute);font-size:14px;margin:0 0 18px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:2px 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);color:var(--mute);display:flex;align-items:center;gap:8px;font-size:16px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#1a0e10;border-color:var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--g2),var(--g))}
+.list{display:grid;gap:10px}
+.row{position:relative;border-radius:18px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.del{position:absolute;inset:0 0 0 auto;width:110px;background:var(--red);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600}
+.del svg{display:block;margin:0 auto 2px}
+.fg{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 10px;background:linear-gradient(180deg,#26171b,#1e1215);border:1px solid var(--line);border-radius:18px;transition:transform .3s cubic-bezier(.2,.8,.2,1);width:100%;text-align:left}
+.thumb{width:46px;height:74px;flex:none;display:grid;place-items:center}
+.thumb img{width:46px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.thumb svg{height:78px;width:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.rn,.rs{display:block}
+.ri{flex:1}
+.rn{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.1}
+.rs{color:var(--mute);font-size:15px;margin-top:3px}
+.qty{flex:none;font-family:var(--serif);font-size:26px;color:var(--gold2);text-align:center;line-height:1}
+.qty small{display:block;font:12px var(--sans);color:var(--mute)}
+.hint{color:var(--mute);font-size:14px;text-align:center;margin:16px 0 0}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:30px;margin-bottom:8px}
+</style>
+<section class="view on" id="v-cave">
+  <div class="top">
+    <h1>Ma cave</h1>
+    <button class="gear" id="gear" aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <p class="sub" id="stats"></p>
+  <div class="wheel" id="wheel" aria-label="Roue de la cave : faites glisser pour tourner"></div>
+  <p class="hint2" id="hint2">Faites tourner la roue avec le doigt · touchez une bouteille</p>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"></div>
+  <p class="hint" id="hint">Glissez une bouteille vers la gauche pour la retirer</p>
+</section>
+
+<!-- ============ AJOUTER ============ -->
+<style>
+.hero{text-align:center;padding:10px 0 6px}
+.hero h1{font-size:42px;margin-bottom:10px}
+.hero p{color:var(--mute);margin:0 auto 28px;max-width:30ch}
+.snap{width:100%;min-height:200px;border-radius:28px;display:grid;place-items:center;gap:10px;padding:30px;background:radial-gradient(120% 120% at 50% 0,#f3dcaa,#c9a15e 60%,#a27b3c);color:#2a160c;font:600 22px var(--sans);box-shadow:0 20px 40px -18px rgba(212,178,122,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.snap span{display:block}
+.alt{display:flex;justify-content:center;gap:24px;margin-top:20px}
+.link{color:var(--gold);font-size:16px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px}
+.scan{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:3/4;max-height:56vh;margin:0 auto 18px;background:#000}
+.scan img{width:100%;height:100%;object-fit:cover}
+.scan .beam{position:absolute;left:0;right:0;height:30%;background:linear-gradient(180deg,rgba(212,178,122,0),rgba(212,178,122,.45),rgba(212,178,122,0));animation:beam 1.6s ease-in-out infinite alternate}
+@keyframes beam{from{top:-30%}to{top:100%}}
+.scan .msg{position:absolute;inset:auto 0 0;padding:40px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;font-family:var(--serif);font-size:26px}
+.found{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+.found .ok{color:var(--gold);font-size:14px;font-weight:600;margin-bottom:6px}
+.found h2{font-size:32px}
+.found .meta{color:var(--mute);margin:6px 0 14px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);margin-top:6px}
+.step .l{font-size:17px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);font-size:28px;line-height:1;color:var(--gold2);background:#2c1b20}
+.stepper output{min-width:52px;text-align:center;font-family:var(--serif);font-size:38px;font-weight:600}
+.big{width:100%;height:62px;border-radius:20px;background:var(--gold);color:#2a160c;font-weight:700;font-size:19px;margin-top:14px;box-shadow:0 14px 30px -14px rgba(212,178,122,.7)}
+.ghost{width:100%;height:54px;border-radius:18px;border:1px solid var(--line);color:var(--ink);margin-top:10px}
+.form{display:grid;gap:10px;margin:10px 0}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.form input,.form select{height:50px;border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:0 14px;font-size:17px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:#ffb4a8;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.3);padding:12px 14px;border-radius:14px;font-size:15px;margin-bottom:12px}
+</style>
+<section class="view" id="v-add"><div id="addbox"></div></section>
+
+<!-- ============ REPAS ============ -->
+<style>
+.ask h1{font-size:44px;margin-bottom:8px}
+.ask p{color:var(--mute);margin:0 0 18px}
+.field{display:flex;gap:8px;background:#1a0f12;border:1px solid var(--line);border-radius:22px;padding:6px 6px 6px 18px;align-items:center}
+.field input{flex:1;border:0;background:none;height:54px;font-size:19px;outline:none}
+.field button{height:54px;padding:0 20px;border-radius:17px;background:var(--gold);color:#2a160c;font-weight:700}
+.dishes{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+.dish{height:44px;padding:0 16px;border-radius:22px;background:#24151a;border:1px solid var(--line);font-size:16px}
+.pick{display:flex;gap:14px;align-items:center;background:linear-gradient(180deg,#2a191e,#1d1115);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;width:100%;text-align:left;animation:fade .5s both}
+.medal{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:700;background:var(--gold);color:#2a160c}
+.pick:nth-child(3) .medal{background:#c9c4bd}.pick:nth-child(4) .medal{background:#b98559}
+.pick .why{color:var(--mute);font-size:15px;margin-top:4px;line-height:1.4}
+.tip{border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:var(--gold2);font-family:var(--serif);font-size:21px;margin:6px 0 14px}
+.load{display:flex;align-items:center;gap:12px;color:var(--mute);padding:18px 4px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+</style>
+<section class="view" id="v-food">
+  <div class="ask">
+    <h1>Vous mangez quoi&nbsp;?</h1>
+    <p>Dites-moi le plat, je choisis les 3 meilleures bouteilles de votre cave.</p>
+    <form class="field" id="foodform"><input id="dish" placeholder="Un gigot d'agneau…" autocomplete="off" enterkeyhint="search"><button>Choisir</button></form>
+    <div class="dishes" id="dishes"></div>
+    <div id="picks"></div>
+  </div>
+</section>
+
+<!-- ============ TAB BAR ============ -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;padding:8px 18px calc(8px + var(--sb));background:rgba(18,10,12,.78);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border-top:1px solid var(--line)}
+.tab{display:grid;justify-items:center;gap:3px;color:var(--mute);font-size:13px;font-weight:500;min-height:54px;padding-top:4px}
+.tab.on{color:var(--gold2)}
+.tab.mid .ring{width:64px;height:64px;border-radius:50%;margin-top:-30px;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#f3dcaa,#c9a15e);color:#2a160c;box-shadow:0 10px 24px -6px rgba(212,178,122,.6),0 0 0 6px var(--bg)}
+</style>
+<nav class="tabs">
+  <button class="tab on" data-v="cave"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg>Ma cave</button>
+  <button class="tab mid" data-v="add"><span class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Ajouter</button>
+  <button class="tab" data-v="food"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Le repas</button>
+</nav>
+
+<!-- ============ FEUILLES & DIALOGUES ============ -->
+<style>
+.veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:94vh;overflow-y:auto;background:var(--bg2);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.85,.25,1);padding:0 0 calc(24px + var(--sb));box-shadow:0 -20px 60px rgba(0,0,0,.6);max-width:720px;margin:0 auto;overscroll-behavior:contain}
+.sheet.on{transform:none}
+.grab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.grab i{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);position:absolute;left:50%;top:8px;margin-left:-22px}
+.x{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;margin-left:auto;color:#fff;font-size:22px;backdrop-filter:blur(8px)}
+.dhero{margin-top:-60px;height:330px;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 60%,var(--glow,#5a1a28) 0,transparent 70%),linear-gradient(#1a0d10,var(--bg2))}
+.dhero img{height:300px;max-width:80%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
+.seh img,.seh svg{height:230px!important}
+.dhero svg{height:290px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
+.dbody{padding:4px 20px 0}
+.dbody .dom{color:var(--gold);font-size:15px;font-weight:600}
+.dbody h2{font-size:38px;margin:4px 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bd{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.bd.good{border-color:rgba(120,200,140,.5);color:#a8e0b4}.bd.wait{border-color:rgba(212,178,122,.5);color:var(--gold2)}.bd.late{border-color:rgba(229,72,77,.5);color:#ffb0a8}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-radius:18px;overflow:hidden;margin-bottom:22px}
+.grid div{background:var(--card);padding:12px 14px}
+.grid span{display:block;color:var(--mute);font-size:13px}
+.grid b{font-weight:500;font-size:16px}
+.grid div:last-child:nth-child(odd){grid-column:span 2}
+.dbody h3{font-size:26px;margin:0 0 10px}
+.pairs{display:grid;gap:8px;margin-bottom:22px}
+.pair{display:flex;gap:12px;align-items:center;font-size:17px;padding:12px 14px;border-radius:14px;background:var(--card)}
+.pair::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.taste{font-family:var(--serif);font-size:21px;line-height:1.4;color:#e9dccb;margin:0 0 22px}
+.stock{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 16px 16px}
+.dangerlink{display:block;margin:22px auto 4px;color:var(--red);font-size:16px;min-height:44px}
+.dlg{position:fixed;z-index:60;left:50%;top:50%;width:min(88vw,360px);transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;background:#24161a;border:1px solid var(--line);border-radius:26px;padding:26px 20px 18px;text-align:center;transition:all .25s}
+.dlg.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.dlg .ico{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(229,72,77,.15);color:var(--red)}
+.dlg h3{font-size:28px;margin-bottom:6px}
+.dlg p{color:var(--mute);margin:0 0 18px}
+.dlg .btns{display:grid;gap:10px}
+.dlg .yes{height:56px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:18px}
+.dlg .no{height:52px;border-radius:16px;border:1px solid var(--line)}
+.toast{position:fixed;z-index:70;left:50%;bottom:calc(100px + var(--sb));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#1a0e10;padding:14px 20px;border-radius:18px;font-weight:600;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.set{padding:0 20px}
+.set h2{font-size:34px;margin:0 0 6px}
+.set p{color:var(--mute);font-size:15px}
+.set .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.set input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:0 14px;font-size:16px}
+</style>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="veil" id="veil2" style="z-index:59"></div>
+<div class="dlg" id="dlg" role="alertdialog"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="lib" accept="image/*" hidden>
+<input type="file" id="restore" accept=".json,application/json" hidden>
+
+<script>
+{
+const MODEL_DEFAULT='claude-sonnet-5-5';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Y=new Date().getFullYear();
+const COL={
+  rouge:{l:'Rouge',g:'#4a0e1a',g2:'#a32238',cap:'#6a1222',glow:'#5a1a28'},
+  blanc:{l:'Blanc',g:'#9c8636',g2:'#f0dd94',cap:'#cdb56a',glow:'#5a4a1c'},
+  rose:{l:'Rosé',g:'#c06a74',g2:'#f8c2c0',cap:'#b85868',glow:'#5a2a30'},
+  effervescent:{l:'Bulles',g:'#26331c',g2:'#d8c27a',cap:'#d4b27a',glow:'#3a3a1c'},
+  liquoreux:{l:'Liquoreux',g:'#94540e',g2:'#f2b241',cap:'#7a4a10',glow:'#5a3810'}
+};
+const ORDER=['rouge','blanc','rose','effervescent','liquoreux'];
+const TAGS=['agneau','boeuf','gibier','porc','volaille','poisson','fruits_de_mer','crustaces','fromage_pate_dure','fromage_chevre','fromage_bleu','charcuterie','foie_gras','cuisine_epicee','pates_pizza','legumes','champignons','barbecue','dessert_chocolat','dessert_fruits','aperitif'];
+const KW=[[/agneau|gigot|souris|navarin|m[ée]choui|c[ôo]telette/,'agneau'],[/b(œ|oe)uf|entrec[ôo]te|c[ôo]te de b|bavette|steak|bourguignon|tartare|pot-au-feu|daube|rumsteck/,'boeuf'],[/gibier|chevreuil|sanglier|biche|li[èe]vre|canard|magret|pigeon|faisan|perdrix/,'gibier'],[/porc|jambon|filet mignon|travers|saucisse|choucroute|cassoulet/,'porc'],[/poulet|volaille|dinde|chapon|pintade|caille|lapin|veau|blanquette/,'volaille'],[/poisson|saumon|\bbar\b|dorade|cabillaud|sole|truite|thon|lotte|turbot|bouillabaisse/,'poisson'],[/hu[îi]tre|moule|coquillage|fruits de mer|bulot|palourde/,'fruits_de_mer'],[/homard|langouste|crevette|gambas|crabe|saint-jacques|st jacques|langoustine/,'crustaces'],[/comt[ée]|beaufort|gruy[èe]re|cantal|fromage|parmesan|raclette|fondue|tartiflette|reblochon/,'fromage_pate_dure'],[/ch[èe]vre|crottin/,'fromage_chevre'],[/roquefort|\bbleu|fourme/,'fromage_bleu'],[/charcut|saucisson|p[âa]t[ée]|terrine|rillette/,'charcuterie'],[/foie gras/,'foie_gras'],[/[ée]pic|curry|tha[ïi]|indien|asiat|chinois|tajine|couscous|sushi|mexicain/,'cuisine_epicee'],[/p[âa]tes|pizza|lasagne|italien|risotto|bolognaise/,'pates_pizza'],[/l[ée]gume|v[ée]g[ée]|salade|ratatouille|quiche/,'legumes'],[/champignon|c[èe]pe|truffe|morille|girolle/,'champignons'],[/barbecue|grill|plancha|brochette|merguez/,'barbecue'],[/chocolat|fondant|for[êe]t noire/,'dessert_chocolat'],[/dessert|tarte|fruit|g[âa]teau|crumble|fraise|pomme|b[ûu]che|galette|cr[èe]me br[ûu]l/,'dessert_fruits'],[/ap[ée]ro|ap[ée]ritif|amuse|toast|blinis/,'aperitif']];
+let PLATS=[];const DISHES_DEFAULT=["Gigot d'agneau","Côte de bœuf","Poulet rôti","Poisson grillé","Fruits de mer","Plateau de fromages","Raclette","Gibier","Foie gras","Dessert au chocolat","Apéritif"];
+
+/* ---------- stockage (sur le téléphone) ---------- */
+const S={get key(){return ls('mc_key')||''},set key(v){ls('mc_key',v)},get model(){return ls('mc_model')||MODEL_DEFAULT}};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+let db=null,wines=[],filter='tout';
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('macave',1);r.onupgradeneeded=()=>r.result.createObjectStore('wines',{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function tx(mode,fn){return new Promise(res=>{if(!db)return res();try{const t=db.transaction('wines',mode);const r=fn(t.objectStore('wines'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res()}catch(e){res()}})}
+const dbAll=()=>tx('readonly',s=>s.getAll());
+const dbPut=w=>tx('readwrite',s=>s.put(w));
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function persistAsk(){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}}
+
+/* ---------- petits outils ---------- */
+const C=w=>COL[w.couleur]||COL.rouge;
+const title=w=>w.nom||w.domaine||'Vin sans nom';
+function subline(w){return [w.cuvee,w.nom&&w.domaine&&w.domaine!==w.nom?w.domaine:null,w.appellation&&w.appellation!==w.nom?w.appellation.split(' (')[0]:null,w.annee].filter(Boolean).join(' · ')}
+function apogee(w){const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return null;if(Y<a)return{c:'wait',t:'À garder jusqu\'en '+a};if(Y>b)return{c:'late',t:'À boire vite'};return{c:'good',t:'À son apogée'}}
+function bottleSVG(w){const c=C(w),lab=esc((w.domaine||w.nom||'').slice(0,22)),yr=esc(w.annee||'');const bub=w.couleur==='effervescent';
+return `<svg viewBox="0 0 120 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gl${w.id}" x1="0" x2="1"><stop offset="0" stop-color="${c.g}" stop-opacity=".9"/><stop offset=".3" stop-color="${c.g2}"/><stop offset=".55" stop-color="${c.g}"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+<path d="M48 8h24v${bub?70:80}c0 26 34 40 34 84v262q0 12-12 12H26q-12 0-12-12V${bub?170:172}c0-44 34-58 34-84z" fill="url(#gl${w.id})"/>
+<path d="M46 4h28v${bub?62:54}H46z" fill="${c.cap}"/><path d="M46 4h28v8H46z" fill="#000" opacity=".25"/>
+<rect x="22" y="210" width="76" height="110" rx="4" fill="#f3ead8"/><rect x="26" y="214" width="68" height="102" rx="2" fill="none" stroke="#b49762" stroke-width=".8"/>
+<text x="60" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" fill="#3a1d12">${lab}</text>
+<line x1="40" y1="262" x2="80" y2="262" stroke="#b49762" stroke-width=".8"/>
+<text x="60" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="bold" fill="#6a1222">${yr}</text>
+<path d="M24 110q6-20 18-30v280H30q-6 0-6-6z" fill="#fff" opacity=".1"/></svg>`}
+function visual(w,cls=''){return w.photo?`<img src="${w.photo}" alt="" class="${cls}">`:bottleSVG(w)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function vibrate(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+
+/* ---------- dialogue de confirmation ---------- */
+function confirmBox({titre,texte,oui='Supprimer',non='Annuler',icone=true}){return new Promise(res=>{const d=$('#dlg'),v=$('#veil2');
+d.innerHTML=`${icone?`<div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>`:''}<h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="btns"><button class="yes">${esc(oui)}</button><button class="no">${esc(non)}</button></div>`;
+const close=r=>{d.classList.remove('on');v.classList.remove('on');res(r)};
+d.querySelector('.yes').onclick=()=>close(true);d.querySelector('.no').onclick=()=>close(false);v.onclick=()=>close(false);
+v.classList.add('on');d.classList.add('on');d.querySelector('.no').focus()})}
+
+/* ---------- navigation ---------- */
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));window.scrollTo(0,0);if(v==='add')addStart();if(v==='cave')renderCave()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{go(t.dataset.v);if(t.dataset.v==='add')$('#cam').click()});
+
+/* ---------- MA CAVE ---------- */
+function sorted(){return wines.filter(w=>filter==='tout'||w.couleur===filter).sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
+function renderCave(){
+  const tot=wines.reduce((s,w)=>s+(+w.qty||0),0);
+  $('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteille${tot>1?'s':''} · <b>${wines.length}</b> vin${wines.length>1?'s':''} différent${wines.length>1?'s':''}`:'Votre cave est vide pour le moment';
+  const L=sorted();
+  buildWheel(L);
+  const counts={};wines.forEach(w=>counts[w.couleur]=(counts[w.couleur]||0)+(+w.qty||0));
+  $('#chips').innerHTML=`<button class="chip ${filter==='tout'?'on':''}" data-f="tout">Tout</button>`+ORDER.filter(c=>counts[c]).map(c=>`<button class="chip ${filter===c?'on':''}" data-f="${c}"><span class="dot" style="--g:${COL[c].g};--g2:${COL[c].g2}"></span>${COL[c].l} ${counts[c]}</button>`).join('');
+  $('#list').innerHTML=L.length?L.map(w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span></span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`).join(''):`<div class="empty"><h2>Une cave à remplir</h2>Appuyez sur le bouton doré en bas et photographiez une bouteille.</div>`;
+  $('#hint').style.display=L.length?'':'none';$('#hint2').style.display=L.length?'':'none';
+  document.querySelectorAll('#list .row').forEach(bindSwipe);
+}
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){filter=c.dataset.f;rot=0;renderCave()}});
+/* ---------- la roue en verre ---------- */
+let rot=0,vel=0,raf=0,idle=true,N=5,drag=false,x0=0,r0=0,lastX=0,lastT=0,moved=0,target=null,LEN=0;
+function buildWheel(L){const wh=$('#wheel');LEN=L.length;
+  if(!L.length){wh.innerHTML='';return}
+  N=Math.max(Math.min(L.length,12),5);rot=((rot%LEN)+LEN)%LEN;
+  wh.innerHTML=`<div class="tier"><div class="disc"></div><div class="rod"></div>${L.map((w,i)=>`<button class="btl" data-id="${w.id}" data-i="${i}" aria-label="${esc(title(w))}">${visual(w)}${w.qty>1?`<span class="n">${w.qty}</span>`:''}</button>`).join('')}<div class="cap"></div></div>`;layout()}
+function geo(){const W=$('#wheel').clientWidth||360,Rx=Math.min(W*.4,210);return{W,Rx,Rz:Rx*.24,step:2*Math.PI/N}}
+const wrapD=(i)=>{let d=(i-rot)%LEN;if(d<-LEN/2)d+=LEN;if(d>=LEN/2)d-=LEN;return d};
+function layout(){const {W,Rx,Rz,step}=geo();const tr=document.querySelector('#wheel .tier');if(!tr)return;const cy=tr.clientHeight-118;
+  const d=tr.querySelector('.disc');d.style.width=(Rx*2+70)+'px';d.style.height=(Rz*2+44)+'px';d.style.top=(cy-Rz-22)+'px';
+  const rod=tr.querySelector('.rod');rod.style.top=(cy-6)+'px';rod.style.zIndex=50;
+  let best=null,bz=-2;const lim=LEN>12?3.6:LEN;
+  tr.querySelectorAll('.btl').forEach(b=>{const dd=wrapD(+b.dataset.i);if(Math.abs(dd)>lim){b.style.visibility='hidden';return}b.style.visibility='';
+    const a=dd*step,x=Math.sin(a),z=Math.cos(a),k=(z+1)/2,sc=.48+.52*k,fade=LEN>12?Math.max(0,Math.min(1,(lim-Math.abs(dd))/1.1)):1;
+    b.style.transform=`translate(${(W/2+x*Rx).toFixed(1)}px,${(cy+z*Rz).toFixed(1)}px) translate(-50%,-100%) scale(${sc.toFixed(3)})`;
+    b.style.zIndex=Math.round(k*100);b.style.filter=`brightness(${(.4+.6*k).toFixed(2)})`;b.style.opacity=fade.toFixed(2);
+    if(z>bz){bz=z;best=b}});
+  const cap=tr.querySelector('.cap'),w=best&&bz>.7&&wines.find(x=>x.id===best.dataset.id);
+  if(!w){cap.dataset.id='';cap.innerHTML='';return}
+  if(cap.dataset.id!==w.id){cap.dataset.id=w.id;const pos=(+best.dataset.i)+1;cap.innerHTML=`<b>${esc(title(w))}</b><span>${esc([w.cuvee,w.annee].filter(Boolean).join(' · '))} · ${+w.qty||0} bout.${LEN>12?` · ${pos}/${LEN}`:''}</span>`}}
+function loop(){raf=0;let go=false;
+  if(drag){}else if(idle){rot+=.004;go=true}
+  else if(Math.abs(vel)>.003){rot+=vel;vel*=.92;go=true}
+  else{const t=target!=null?target:Math.round(rot),d=t-rot;if(Math.abs(d)>.002){rot+=d*.16;go=true}else{rot=t;target=null}}
+  layout();if(go)raf=requestAnimationFrame(loop)}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+{const wh=$('#wheel');
+  wh.addEventListener('pointerdown',e=>{drag=true;idle=false;target=null;vel=0;x0=lastX=e.clientX;lastT=performance.now();r0=rot;moved=0});
+  wh.addEventListener('pointermove',e=>{if(!drag)return;const {Rx,step}=geo(),px=Rx*step*.9;
+    moved=Math.max(moved,Math.abs(e.clientX-x0));if(moved<6)return;
+    rot=r0-(e.clientX-x0)/px;const now=performance.now();vel=-(e.clientX-lastX)/px*16/Math.max(now-lastT,1);lastX=e.clientX;lastT=now;layout()});
+  const up=e=>{if(!drag)return;drag=false;
+    if(moved<6){const cap=e.target.closest('.cap'),b=e.target.closest('.btl');
+      if(cap&&cap.dataset.id)openWine(cap.dataset.id);
+      else if(b){const i=+b.dataset.i,t=rot+wrapD(i);if(Math.abs(t-rot)<.3)openWine(b.dataset.id);else target=t}}
+    vel=Math.max(-.35,Math.min(.35,vel));kick()};
+  wh.addEventListener('pointerup',up);wh.addEventListener('pointercancel',()=>{drag=false;kick()});
+  addEventListener('resize',layout);setTimeout(()=>{idle=false;kick()},7000)}
+/* glisser pour supprimer */
+function closeRows(except){document.querySelectorAll('.row.open').forEach(r=>{if(r!==except){r.classList.remove('open');r.querySelector('.fg').style.transform=''}})}
+function bindSwipe(row){const fg=row.querySelector('.fg');let x0,y0,lock,dx=0,base=0,id;
+  row.addEventListener('pointerdown',e=>{if(e.target.closest('.del'))return;x0=e.clientX;y0=e.clientY;lock=null;dx=0;id=e.pointerId;base=row.classList.contains('open')?-110:0;closeRows(row)});
+  row.addEventListener('pointermove',e=>{if(x0==null||e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(lock===null&&(Math.abs(mx)>8||Math.abs(my)>8)){lock=Math.abs(mx)>Math.abs(my)?'x':'y';if(lock==='x'){try{row.setPointerCapture(id)}catch(_){}fg.style.transition='none'}}
+    if(lock!=='x')return;dx=Math.min(0,Math.max(-150,base+mx));fg.style.transform=`translateX(${dx}px)`});
+  const end=()=>{if(x0==null)return;x0=null;if(lock==='x'){fg.style.transition='';const open=dx<-50;row.classList.toggle('open',open);fg.style.transform=open?'translateX(-110px)':'';if(open)vibrate();row.dataset.sw=1;setTimeout(()=>delete row.dataset.sw,250)}};
+  row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
+  fg.addEventListener('click',()=>{if(row.dataset.sw)return;if(row.classList.contains('open')){closeRows();return}openWine(row.dataset.id)});
+  row.querySelector('.del').addEventListener('click',()=>askDelete(row.dataset.id));
+}
+async function askDelete(id){const w=wines.find(x=>x.id===id);if(!w)return;
+  const ok=await confirmBox({titre:'Retirer ce vin ?',texte:`« ${title(w)}${w.annee?' '+w.annee:''} » sera retiré de votre cave.`});
+  if(ok){wines=wines.filter(x=>x.id!==id);await dbDel(id);closeSheet();renderCave();toast('Vin retiré de la cave')}else closeRows()}
+
+/* ---------- FICHE BOUTEILLE ---------- */
+function openSheet(html){const s=$('#sheet');s.innerHTML=html;s.scrollTop=0;$('#veil').classList.add('on');s.classList.add('on');document.body.style.overflow='hidden'}
+function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');document.body.style.overflow=''}
+$('#veil').onclick=closeSheet;
+function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apogee(w),c=C(w);
+  const info=[['Appellation',w.appellation],['Domaine',w.nom!==w.domaine?w.domaine:''],['Région',[w.region,w.pays&&w.pays!=='France'?w.pays:null].filter(Boolean).join(', ')],['Cépages',w.cepages],['Millésime',w.annee],['À boire',w.garde_de&&w.garde_a?`${w.garde_de} – ${w.garde_a}`:''],['Service',w.temperature]].filter(x=>x[1]);
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div>
+  <div class="dhero" style="--glow:${c.glow}">${visual(w)}</div>
+  <div class="dbody">
+    ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}
+    <h2>${esc(title(w))}</h2>${w.cuvee?`<div class="dom" style="color:var(--ink);font-family:var(--serif);font-size:22px;margin:-2px 0 10px">${esc(w.cuvee)}</div>`:''}
+    <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${c.l}</span>${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
+    <div class="stock"><div class="step" style="border:0"><span class="l">Bouteilles<br>en cave</span><div class="stepper"><button data-q="-1" aria-label="Une de moins">−</button><output id="dq">${+w.qty||0}</output><button data-q="1" aria-label="Une de plus">+</button></div></div>
+    <button class="big" id="open1">J'ouvre une bouteille</button></div>
+    ${w.accords&&w.accords.length?`<h3 style="margin-top:26px">Avec quoi le servir</h3><div class="pairs">${w.accords.map(a=>`<div class="pair">${esc(a)}</div>`).join('')}</div>`:''}
+    ${w.degustation?`<h3>En bouche</h3><p class="taste">${esc(w.degustation)}</p>`:''}
+    ${info.length?`<div class="grid">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+    ${w.note?`<div class="err" style="background:rgba(212,178,122,.1);border-color:var(--line);color:var(--gold2)">À vérifier : ${esc(w.note)}</div>`:''}
+    <button class="ghost" id="rephoto">${w.photo&&!String(w.photo).startsWith('bouteilles/')?'Reprendre la photo':'Photographier cette bouteille'}</button>
+    <button class="dangerlink" id="rm">Retirer ce vin de ma cave</button>
+  </div>`);
+  const s=$('#sheet');s.querySelector('.x').onclick=closeSheet;
+  s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setQty(w,(+w.qty||0)+ +b.dataset.q));
+  $('#open1').onclick=async()=>{if((+w.qty||0)<=1){const ok=await confirmBox({titre:'C\'était la dernière !',texte:'Retirer ce vin de la cave ?',oui:'Oui, la retirer',non:'Non, la garder',icone:false});if(ok){wines=wines.filter(x=>x.id!==w.id);await dbDel(w.id);closeSheet();renderCave();toast('Santé ! 🍷')}return}
+    await setQty(w,w.qty-1);toast(`Santé ! Il en reste ${w.qty}`)};
+  $('#rm').onclick=()=>askDelete(w.id);
+  $('#rephoto').onclick=()=>{photoFor=w.id;loadBGR();$('#cam').click()};
+}
+async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o)o.textContent=q;vibrate();renderCave()}
+
+/* ---------- AJOUTER ---------- */
+let add={};
+function addStart(){add={};$('#addbox').innerHTML=`<div class="hero"><h1>Nouvelle bouteille</h1><p>Prenez la bouteille entière, debout, étiquette face à vous. Je m'occupe du reste.</p>
+  <button class="snap" id="snap"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photographier la bouteille</span></button>
+  <div class="alt"><button class="link" id="fromlib">Choisir une photo</button><button class="link" id="manual">Sans photo</button></div></div>`;
+  $('#snap').onclick=()=>$('#cam').click();loadBGR();$('#fromlib').onclick=()=>$('#lib').click();$('#manual').onclick=()=>showFound({},null)}
+let photoFor=null,seance=false;
+['cam','lib'].forEach(i=>$('#'+i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const id=photoFor;photoFor=null;if(!f)return;id?replacePhoto(id,f):handlePhoto(f)}));
+async function replacePhoto(id,file){const w=wines.find(x=>x.id===id);if(!w)return;
+  openSheet(`<div class="set" style="padding-top:20px"><div class="scan" style="max-height:50vh"><img id="rpimg" alt=""><div class="beam"></div><div class="msg">Je détoure la bouteille…</div></div></div>`);
+  const mid=await shrink(file,1024,.88);$('#rpimg').src=mid;
+  let cut=null;try{const im=await cutout(mid);cut=finishCut(im,null)}catch(e){console.warn(e)}
+  w.photo=cut||mid;await dbPut(w);renderCave();vibrate();
+  if(seance){nextSeance()}else{toast('Photo mise à jour');openWine(id)}}
+/* séance photo : on passe les vins un par un */
+const noPhoto=w=>!w.photo||String(w.photo).startsWith('bouteilles/');
+function nextSeance(){const todo=sorted().filter(w=>noPhoto(w)&&!seanceSkip.has(w.id)),done=wines.length-wines.filter(noPhoto).length;
+  if(!todo.length){seance=false;closeSheet();toast(wines.some(noPhoto)?'Séance terminée':'Toutes les bouteilles ont leur photo !');return}
+  const w=todo[0];
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set" style="text-align:center">
+    <p style="margin:0 0 6px">Séance photo · ${done} / ${wines.length} faites</p>
+    <div class="dhero seh" style="margin:0 -20px 8px;height:250px;--glow:${C(w).glow}">${visual(w)}</div>
+    <h2 style="margin-top:6px">${esc(title(w))}</h2><p style="font-size:17px">${esc(subline(w))}</p>
+    <button class="big" id="sp">Photographier cette bouteille</button><button class="ghost" id="ss">Passer</button></div>`);
+  $('#sheet .x').onclick=()=>{seance=false;closeSheet()};
+  $('#sp').onclick=()=>{photoFor=w.id;$('#cam').click()};
+  $('#ss').onclick=()=>{seanceSkip.add(w.id);nextSeance()}}
+const seanceSkip=new Set();
+
+function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=u})}
+/* détourage sur le téléphone (aucun service externe) */
+let bgrP=null;
+function loadBGR(){if(window.BGR)return Promise.resolve();if(!bgrP)bgrP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='bgr/bgr.js';sc.onload=res;sc.onerror=()=>{bgrP=null;rej(new Error('bgr'))};document.head.appendChild(sc)});return bgrP}
+const BGR_DATA='https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/';
+function warmCutout(){if(ls('mc_warm'))return;fetch(BGR_DATA+'resources.json').then(r=>r.json()).then(async j=>{for(const k of ['/models/small','/onnxruntime-web/ort-wasm-simd.wasm'])for(const c of j[k].chunks)await fetch(BGR_DATA+c.hash);ls('mc_warm','1')}).catch(()=>{})}
+const dataBlob=u=>fetch(u).then(r=>r.blob());
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function cutout(src){await loadBGR();
+  const blob=await window.BGR.removeBackground(await dataBlob(src),{publicPath:BGR_DATA,model:'small',output:{format:'image/png'}});
+  const u=URL.createObjectURL(blob);const im=await loadImg(u);URL.revokeObjectURL(u);return im}
+/* garde seulement le plus gros morceau (la bouteille), efface les taches */
+function keepMain(px,W,H){const f=4,w=Math.ceil(W/f),h=Math.ceil(H/f),m=new Uint8Array(w*h),lab=new Int32Array(w*h);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(px[(y*W+x)*4+3]>110)m[(y/f|0)*w+(x/f|0)]=1;
+  let best=0,bestN=0,id=0;const q=new Int32Array(w*h);
+  for(let i=0;i<w*h;i++){if(!m[i]||lab[i])continue;id++;let qh=0,qt=0,n=0;q[qt++]=i;lab[i]=id;
+    while(qh<qt){const k=q[qh++];n++;const x=k%w,y=k/w|0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(m[j]&&!lab[j]){lab[j]=id;q[qt++]=j}}}
+    if(n>bestN){bestN=n;best=id}}
+  if(!best)return;const keep=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(lab[i]===best)keep[i]=1;
+  const k2=new Uint8Array(keep);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(keep[y*w+x])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h)k2[Y*w+X]=1}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!k2[(y/f|0)*w+(x/f|0)])px[(y*W+x)*4+3]=0}
+function finishCut(im,box){const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const g=cv.getContext('2d');g.drawImage(im,0,0);
+  const W=cv.width,H=cv.height;let d=g.getImageData(0,0,W,H),px=d.data;
+  if(box&&box.w>0&&box.h>0){const m=.04,x1=(box.x-m)*W,y1=(box.y-m)*H,x2=(box.x+box.w+m)*W,y2=(box.y+box.h+m)*H;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<x1||x>x2||y<y1||y>y2)px[(y*W+x)*4+3]=0;g.putImageData(d,0,0)}
+  keepMain(px,W,H);g.putImageData(d,0,0);
+  let a=W,b=H,c=0,e=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(px[(y*W+x)*4+3]>24){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>e)e=y}
+  if(c-a<20||e-b<40)return null;
+  const k=Math.min(1,900/(e-b+1)),o=document.createElement('canvas');o.width=Math.round((c-a+1)*k);o.height=Math.round((e-b+1)*k);
+  o.getContext('2d').drawImage(cv,a,b,c-a+1,e-b+1,0,0,o.width,o.height);return o.toDataURL('image/png')}
+async function cropBox(src,box){if(!box||!box.w)return src;const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');
+  const x=Math.max(0,(box.x-.03)*W),y=Math.max(0,(box.y-.02)*H),w=Math.min(W-x,(box.w+.06)*W),h=Math.min(H-y,(box.h+.04)*H);cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);return cv.toDataURL('image/jpeg',.82)}
+function setMsg(t){const m=document.querySelector('.scan .msg');if(m)m.textContent=t}
+async function handlePhoto(file){go('add');
+  const [big,mid]=await Promise.all([shrink(file,1500,.85),shrink(file,1024,.88)]);add.photo=mid;
+  $('#addbox').innerHTML=`<div class="scan"><img src="${mid}" alt=""><div class="beam"></div><div class="msg">Je reconnais votre bouteille…</div></div>`;
+  const cutP=cutout(mid).catch(e=>{console.warn('détourage',e);return null});
+  let d={},err=null;
+  if(!S.key)err='La reconnaissance automatique n\'est pas encore activée (roue dentée sur « Ma cave »). Indiquez juste le nom.';
+  else{try{d=await claude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:big.split(',')[1]}},{type:'text',text:PROMPT_ID()}],1600);
+      if(d.trouve===false){err=d.raison||'Je n\'arrive pas à lire l\'étiquette. Reprenez la photo de plus près, bien éclairée.';d={}}}
+    catch(e){console.error(e);err='Pas de connexion ou erreur de reconnaissance. Vous pouvez réessayer, ou indiquer le nom.';d={}}}
+  setMsg('Je détoure la bouteille…');
+  const im=await cutP;let cut=null;try{if(im)cut=finishCut(im,d.cadre)}catch(e){}
+  add.photo=cut||await cropBox(mid,d.cadre);
+  if(!err&&d.trouve&&!d.annee&&d.couleur!=='effervescent')err='Je n\'ai pas trouvé l\'année (souvent sur la collerette du col). Ajoutez-la si vous la voyez.';
+  showFound(d,err,!!err&&!!(d.nom||d.domaine))}
+function PROMPT_ID(){return `Tu es un sommelier expert. Cette photo montre une bouteille de vin entière. Lis TOUTES les étiquettes visibles : étiquette principale, collerette sur le col (souvent le millésime), capsule, contre-étiquette. Identifie précisément le vin. Réponds UNIQUEMENT par un objet JSON valide, sans aucun texte autour :
+{"trouve":true,"nom":"nom de la cuvée ou du château","domaine":"producteur / domaine / maison","appellation":"AOC ou dénomination","region":"ex. Bordeaux","pays":"France","annee":2018,"couleur":"rouge|blanc|rose|effervescent|liquoreux","cepages":"cépages principaux","garde_de":2024,"garde_a":2032,"temperature":"16–17 °C","degustation":"2 phrases simples et gourmandes, sans jargon","accords":["5 plats précis et courants en France"],"tags":["3 à 7 parmi : ${TAGS.join(', ')}"],"cadre":{"x":0.31,"y":0.05,"w":0.38,"h":0.9}}
+Règles : "annee" = nombre, ou null si tu ne la lis pas vraiment (ne l'invente pas). "garde_de"/"garde_a" = fenêtre de dégustation idéale estimée. "cadre" = rectangle qui entoure toute la bouteille, du bouchon au fond, en fractions de la largeur/hauteur de l'image (0 à 1). Si ce n'est pas une bouteille de vin ou si c'est illisible : {"trouve":false,"raison":"phrase courte et gentille expliquant quoi faire"}.`}
+function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom||d.domaine);
+  const dup=has&&wines.find(w=>same(w,d));
+  $('#addbox').innerHTML=`${add.photo?`<div class="dhero" style="margin:0 -18px 14px;height:280px;--glow:${(COL[d.couleur]||COL.rouge).glow}"><img src="${add.photo}" alt="" style="height:250px"></div>`:''}
+  ${err?`<div class="err">${esc(err)}</div>`:''}
+  <div class="found">${has?`<div class="ok">✓ Bouteille reconnue</div><h2>${esc(d.nom||d.domaine)}</h2><div class="meta">${esc([d.nom&&d.domaine!==d.nom?d.domaine:null,d.appellation,d.annee].filter(Boolean).join(' · '))}</div>`:''}
+    <div class="form" id="ff" style="${has&&!open?'display:none':''}">
+      <label>Nom du vin<input id="f_nom" value="${esc(d.nom)}" placeholder="ex. Château Talbot"></label>
+      <label>Domaine<input id="f_dom" value="${esc(d.domaine)}"></label>
+      <div class="two"><label>Année<input id="f_an" inputmode="numeric" value="${esc(d.annee||'')}"></label>
+      <label>Couleur<select id="f_col">${ORDER.map(c=>`<option value="${c}" ${d.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
+      <label>Appellation<input id="f_app" value="${esc(d.appellation)}"></label>
+    </div>
+    ${has&&!open?`<button class="link" id="edit" style="padding:0">Corriger les infos</button>`:''}
+    ${dup?`<p class="sub" style="margin:10px 0 0">Vous avez déjà ce vin (${dup.qty} bout.) : je les ajoute au même endroit.</p>`:''}
+    <div class="step"><span class="l">Combien de<br>bouteilles ?</span><div class="stepper"><button data-a="-1" aria-label="Une de moins">−</button><output id="aq">${add.qty}</output><button data-a="1" aria-label="Une de plus">+</button></div></div>
+    <button class="big" id="save">Ajouter à ma cave</button>
+    <button class="ghost" id="again">Reprendre une photo</button>
+  </div>`;
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{add.qty=Math.max(1,add.qty+ +b.dataset.a);$('#aq').textContent=add.qty;vibrate()});
+  const e=$('#edit');if(e)e.onclick=()=>{$('#ff').style.display='';e.remove()};
+  $('#again').onclick=()=>$('#cam').click();$('#save').onclick=saveNew}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const same=(a,b)=>norm(a.nom)===norm(b.nom)&&norm(a.domaine)===norm(b.domaine)&&String(a.annee||'')===String(b.annee||'');
+async function saveNew(){const d=Object.assign({},add.data);
+  const v=id=>{const el=$('#'+id);return el?el.value.trim():''};
+  if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app')}
+  if(!d.nom&&!d.domaine){toast('Indiquez au moins le nom du vin');return}
+  if(!COL[d.couleur])d.couleur='rouge';
+  const dup=wines.find(w=>same(w,d));
+  if(dup){dup.qty=(+dup.qty||0)+add.qty;if(add.photo&&(!dup.photo||String(dup.photo).startsWith('bouteilles/')))dup.photo=add.photo;await dbPut(dup)}
+  else{const w={id:uid(),nom:d.nom||'',domaine:d.domaine||'',appellation:d.appellation||'',region:d.region||'',pays:d.pays||'',annee:d.annee||null,couleur:d.couleur,cepages:d.cepages||'',garde_de:d.garde_de||null,garde_a:d.garde_a||null,temperature:d.temperature||'',degustation:d.degustation||'',accords:d.accords||[],tags:(d.tags||[]).filter(t=>TAGS.includes(t)),qty:add.qty,photo:add.photo||null,added:Date.now()};wines.push(w);await dbPut(w)}
+  vibrate();toast(`${add.qty} bouteille${add.qty>1?'s':''} ajoutée${add.qty>1?'s':''} à la cave`);filter='tout';go('cave')}
+
+/* ---------- LE REPAS ---------- */
+function renderDishes(){$('#dishes').innerHTML=(PLATS.length?PLATS.map(p=>p.court):DISHES_DEFAULT).map(d=>`<button class="dish">${esc(d)}</button>`).join('')}
+renderDishes();
+$('#dishes').addEventListener('click',e=>{const b=e.target.closest('.dish');if(b){$('#dish').value=b.textContent;const p=PLATS.find(x=>x.court===b.textContent);p?curated(p):suggest(b.textContent)}});
+function curated(p){const box=$('#picks');const pick=p.choix.map(id=>wines.find(w=>w.id===id&&(+w.qty||0)>0)).filter(Boolean).slice(0,3);
+  if(pick.length<3){const more=localPairing(p.plat,wines.filter(w=>(+w.qty||0)>0&&!pick.includes(w))).choix.map(c=>wines.find(w=>w.id===c.id));pick.push(...more.slice(0,3-pick.length))}
+  const why=(w,i)=>{const ap=apogee(w);const acc=(w.accords||[])[0];return (i===0?'Le premier choix de votre cave pour ce plat.':'Une très belle alternative.')+(ap&&ap.c==='good'?' À son apogée.':ap&&ap.c==='late'?' À boire vite.':'')+(acc?` Idéal aussi avec : ${acc.toLowerCase()}.`:'')};
+  box.innerHTML=(p.conseil?`<p class="tip">${esc(p.conseil)}</p>`:'')+pick.map((w,i)=>`<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(why(w,i))}</span></span></button>`).join('');
+  box.querySelectorAll('.pick').forEach(x=>x.onclick=()=>openWine(x.dataset.id));setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+
+$('#foodform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dish').value.trim();if(v){$('#dish').blur();suggest(v)}});
+async function suggest(dish){const box=$('#picks');const stock=wines.filter(w=>(+w.qty||0)>0);
+  if(!stock.length){box.innerHTML='<div class="empty">Ajoutez d\'abord quelques bouteilles à votre cave.</div>';return}
+  box.innerHTML='<div class="load"><span class="spin"></span>Je descends à la cave…</div>';
+  let res=null;
+  if(S.key){try{const list=stock.map(w=>({id:w.id,vin:title(w),domaine:w.domaine,appellation:w.appellation,annee:w.annee,couleur:w.couleur,cepages:w.cepages,boire:w.garde_de&&w.garde_a?`${w.garde_de}-${w.garde_a}`:'',accords:w.accords}));
+    const d=await claude([{type:'text',text:`Tu es le sommelier personnel d'un amateur de vin. Plat prévu : « ${dish} ». Nous sommes en ${Y}.
+Voici SA cave (JSON) : ${JSON.stringify(list)}
+Choisis les 3 meilleures bouteilles de CETTE liste uniquement pour ce plat, de la meilleure à la moins bonne, en tenant compte de l'accord et de la fenêtre de dégustation. S'il y a moins de 3 vins, donne-les tous.
+Réponds UNIQUEMENT en JSON : {"choix":[{"id":"…","pourquoi":"une phrase simple et chaleureuse"}],"conseil":"une astuce de service très courte (température, carafe…)"}`}],900);
+    res={choix:(d.choix||[]).filter(c=>stock.find(w=>w.id===c.id)).slice(0,3),conseil:d.conseil}}catch(e){console.error(e)}}
+  if(!res||!res.choix.length)res=localPairing(dish,stock);
+  box.innerHTML=(res.conseil?`<p class="tip">${esc(res.conseil)}</p>`:'')+res.choix.map((c,i)=>{const w=stock.find(x=>x.id===c.id);return `<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(c.pourquoi)}</span></span></button>`}).join('');
+  box.querySelectorAll('.pick').forEach(p=>p.onclick=()=>openWine(p.dataset.id));setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+function localPairing(dish,stock){const t=dish.toLowerCase();const want=KW.filter(([re])=>re.test(t)).map(k=>k[1]);const words=t.split(/[^a-zàâçéèêëîïôûùüÿœ]+/).filter(x=>x.length>3);
+  const sc=stock.map(w=>{let s=0,why='';const hit=(w.tags||[]).filter(x=>want.includes(x));s+=hit.length*10;
+    const acc=(w.accords||[]).find(a=>words.some(x=>a.toLowerCase().includes(x)));if(acc){s+=6;why=`Accord parfait : ${acc.toLowerCase()}.`}
+    const ap=apogee(w);if(ap)s+=ap.c==='good'?3:ap.c==='wait'?-4:-1;
+    if(!hit.length&&!acc){if(/agneau|boeuf|bœuf|gibier|canard|côte/.test(t)&&w.couleur==='rouge')s+=4;if(/poisson|mer|huître|crevette/.test(t)&&w.couleur==='blanc')s+=4;if(/dessert|chocolat|gâteau|foie gras/.test(t)&&w.couleur==='liquoreux')s+=4;if(/apéro|apéritif/.test(t)&&w.couleur==='effervescent')s+=4}
+    if(!why)why=hit.length?`Un ${C(w).l.toLowerCase()} ${w.appellation||''} qui se marie très bien avec ce plat.`.replace(/\s+/g,' '):`Une belle option de votre cave${ap&&ap.c==='good'?', à son apogée':''}.`;
+    return{id:w.id,s,pourquoi:why}}).sort((a,b)=>b.s-a.s);
+  return{choix:sc.slice(0,3),conseil:''}}
+
+/* ---------- IA : Gemini (clé gratuite « AIza… ») ou Claude (« sk-ant-… ») ---------- */
+const GEMINI_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash-lite'];
+function parseJSON(txt){const m=String(txt).match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse illisible');return JSON.parse(m[0])}
+async function claude(content,max){
+  if(!S.key.startsWith('sk-ant'))return gemini(content);
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.model,max_tokens:max,messages:[{role:'user',content}]})});
+  if(!r.ok)throw new Error('API '+r.status+' '+(await r.text()).slice(0,300));
+  const j=await r.json();return parseJSON((j.content||[]).map(c=>c.text||'').join(''))}
+async function gemini(content){
+  const parts=content.map(c=>c.type==='image'?{inline_data:{mime_type:c.source.media_type,data:c.source.data}}:{text:c.text});
+  const models=[ls('mc_gmodel'),...GEMINI_MODELS].filter(Boolean);let last;
+  for(const m of models){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:.2,responseMimeType:'application/json'}})});
+    if(r.status===404||r.status===400&&m!==models[models.length-1]){last=await r.text();continue}
+    if(!r.ok)throw new Error('Gemini '+r.status+' '+(await r.text()).slice(0,300));
+    const j=await r.json();ls('mc_gmodel',m);
+    return parseJSON(((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join(''))}
+  throw new Error('Gemini : aucun modèle disponible '+String(last).slice(0,200))}
+
+/* ---------- RÉGLAGES ---------- */
+$('#gear').onclick=()=>{openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Réglages</h2>
+  <div class="card"><b>Reconnaissance des bouteilles</b><p>Collez la clé reçue par message (une seule fois). Elle reste sur ce téléphone.</p><button class="big" id="kpaste">Coller la clé</button><input id="k" type="password" placeholder="ou tapez-la ici" value="${esc(S.key)}" autocomplete="off" style="margin-top:10px"><button class="ghost" id="ksave">Enregistrer</button><p id="kstate">${S.key?'✓ Reconnaissance activée':'Non activée : l\'ajout se fait alors à la main.'}</p></div>
+  <div class="card"><b>Séance photo</b><p>Prenez les bouteilles en photo une par une : la vraie photo détourée remplace le dessin.</p><button class="big" id="seance">Commencer</button></div>
+  <div class="card"><b>Sauvegarde</b><p>Votre cave est enregistrée uniquement sur ce téléphone. Faites une sauvegarde de temps en temps.</p><button class="ghost" id="bk">Sauvegarder ma cave</button><button class="ghost" id="rs">Restaurer une sauvegarde</button></div></div>`);
+  $('#sheet .x').onclick=closeSheet;
+  $('#ksave').onclick=()=>{S.key=$('#k').value.trim();ls('mc_gmodel','');$('#kstate').textContent=S.key?'✓ Reconnaissance activée':'Non activée';toast('Enregistré')};
+  $('#kpaste').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!/^(AIza|sk-ant)/.test(t)){toast('Copiez d\'abord la clé reçue par message');return}$('#k').value=t;S.key=t;ls('mc_gmodel','');$('#kstate').textContent='✓ Reconnaissance activée';toast('Clé enregistrée')}catch(e){toast('Appuyez longuement dans la case et choisissez Coller')}};
+  $('#seance').onclick=()=>{seance=true;seanceSkip.clear();filter='tout';loadBGR();nextSeance()};
+  $('#bk').onclick=backup;$('#rs').onclick=()=>$('#restore').click()};
+async function backup(){const blob=new Blob([JSON.stringify(wines)],{type:'application/json'});const name=`ma-cave-${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.json`;
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Ma Cave'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('#restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;
+  const ok=await confirmBox({titre:'Restaurer ?',texte:`${arr.length} vins trouvés. Ils remplaceront la cave actuelle.`,oui:'Restaurer',icone:false});if(!ok)return;
+  for(const w of wines)await dbDel(w.id);wines=arr.map(w=>Object.assign({id:uid()},w));for(const w of wines)await dbPut(w);closeSheet();renderCave();toast('Cave restaurée')}catch(_){toast('Fichier non reconnu')}});
+
+/* ---------- démarrage ---------- */
+(async()=>{await idb();wines=(await dbAll())||[];
+  const EX=['Château Lynch-Bages','Gevrey-Chambertin','Côte-Rôtie Brune et Blonde','Châteauneuf-du-Pape','Chablis Premier Cru Montée de Tonnerre','Riesling Schlossberg Grand Cru','Whispering Angel','Special Cuvée','Château Suduiraut'];
+  if(ls('mc_seedv')!=='papa2'&&(!wines.length||wines.every(w=>EX.includes(w.nom)||String(w.photo||'').startsWith('bouteilles/')))){try{const r=await fetch('cave.json',{cache:'no-store'});if(r.ok){const arr=await r.json();for(const w of wines)await dbDel(w.id);wines=arr.map(w=>Object.assign({qty:1},w,{id:w.id||uid()}));for(const w of wines)await dbPut(w);ls('mc_seedv','papa2')}}catch(e){}}
+  else ls('mc_seedv','papa2');
+  renderCave();kick();persistAsk();setTimeout(warmCutout,4000)})();
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
