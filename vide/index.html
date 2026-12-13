@@ -101,6 +101,28 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .empty{text-align:center;padding:30px 10px;color:var(--mute)}
 .empty h2{color:var(--ink);font-size:30px;margin-bottom:8px}
 </style>
+<style>
+.srchw{margin:2px 0 14px}
+#srch{width:100%;height:50px;border-radius:25px;border:1px solid var(--line);background:#160c0f;padding:0 18px;font-size:17px;color:var(--ink)}
+.occs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.occs:empty{display:none}
+.loc-chip.on,.occs .dish.on{border-color:var(--gold);color:var(--gold2)}
+.loc{display:block;font-size:13px;color:var(--gold2);margin-top:3px}
+.stars{display:flex;gap:4px;margin:4px 0 6px}
+.stars button{font-size:42px;line-height:1;color:#4a3a30;background:none;border:0;padding:0 2px}
+.stars button.on{color:var(--gold)}
+.lbl{display:grid;gap:6px;color:var(--mute);font-size:14px;margin:16px 0 0}
+.lbl textarea{border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:12px 14px;font-size:17px;color:var(--ink)}
+.hs{display:block;color:var(--gold);font-size:15px;letter-spacing:2px;margin-top:3px}
+.hs i{color:#4a3a30;font-style:normal}
+.achat{margin-top:16px}
+.achat .arow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.achat .arow b{display:block;font-size:16px}
+.achat .arow span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.achat .buy{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--gold);color:var(--gold2);background:none;font-size:15px;white-space:nowrap}
+.evin{font-size:12px;color:var(--mute);margin:10px 2px 0;line-height:1.4}
+.money{font-family:var(--serif);font-size:44px;color:var(--gold2);line-height:1;margin:6px 0 4px}
+</style>
 <section class="view on" id="v-cave">
   <div id="backwrap"></div>
   <div class="top">
@@ -108,6 +130,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
     <button class="gear" id="gear" aria-label="Réglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <p class="sub" id="stats"></p>
+  <div class="srchw" id="srchw"><input id="srch" type="search" placeholder="Chercher un vin ou un emplacement" autocomplete="off"><div class="occs" id="locs"></div></div>
   <div class="wheel" id="wheel"></div>
   <div class="list" id="list"></div>
   <p class="hint" id="hint">Glissez une bouteille vers la gauche pour la retirer</p>
@@ -183,7 +206,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
   <h1>À boire</h1>
   <p>Les bouteilles à ouvrir en priorité, selon leur meilleure période.</p>
   <div class="tiles" id="btiles"></div>
-  <div id="blist"></div>
+  <div id="bmanque"></div><div id="blist"></div>
 </div></section>
 
 <!-- ============ BILAN ============ -->
@@ -235,6 +258,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .fams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fam{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink)}
 .fam b{display:block;font-size:15px}.fam .c{display:block;font-family:var(--serif);font-size:30px;line-height:1.1}
+.fam .fbuy{display:inline-block;margin-top:9px;padding:6px 12px;border-radius:16px;border:1px solid var(--gold);color:var(--gold2);font-size:13px}
 .fam .t{display:block;font-size:12px;margin-top:2px}.fam .i{display:block;font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.35}
 .fam.ko{border-color:rgba(229,72,77,.5)}.fam.ko .c,.fam.ko .t{color:#ff9d94}
 .fam.low{border-color:rgba(232,160,64,.45)}.fam.low .c,.fam.low .t{color:#f4b860}
@@ -252,7 +276,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .grab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
 .grab i{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);position:absolute;left:50%;top:8px;margin-left:-22px}
 .x{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;margin-left:auto;color:#fff;font-size:22px;backdrop-filter:blur(8px)}
-.dhero{margin-top:-60px;height:330px;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 60%,var(--glow,#5a1a28) 0,transparent 70%),linear-gradient(#1a0d10,var(--bg2))}
+.fcut{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,10,8,.8);color:#f3e6d0;font-size:13px;padding:6px 12px;border-radius:20px;white-space:nowrap;animation:fcp 1.4s ease-in-out infinite alternate}@keyframes fcp{from{opacity:.6}to{opacity:1}}
+.niv{padding:6px 0 12px}.niv .l{display:block;color:var(--mute);font-size:14px;margin-bottom:8px}.nivb{display:flex;flex-wrap:wrap;gap:8px}.nivb .dish.on{background:var(--gold);color:#2a160c;border-color:var(--gold)}
+.dhero{position:relative;margin-top:-60px;height:330px;display:grid;place-items:center;background:radial-gradient(70% 70% at 50% 60%,var(--glow,#5a1a28) 0,transparent 70%),linear-gradient(#1a0d10,var(--bg2))}
 .dhero img{height:300px;max-width:80%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
 .seh img,.seh svg{height:230px!important}
 .dhero svg{height:290px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.6))}
@@ -310,32 +336,66 @@ const COL={
   rouge:{l:'Rouge',g:'#4a0e1a',g2:'#a32238',cap:'#6a1222',glow:'#5a1a28'},
   blanc:{l:'Blanc',g:'#9c8636',g2:'#f0dd94',cap:'#cdb56a',glow:'#5a4a1c'},
   rose:{l:'Rosé',g:'#c06a74',g2:'#f8c2c0',cap:'#b85868',glow:'#5a2a30'},
-  effervescent:{l:'Bulles',g:'#26331c',g2:'#d8c27a',cap:'#d4b27a',glow:'#3a3a1c'},
-  liquoreux:{l:'Liquoreux',g:'#94540e',g2:'#f2b241',cap:'#7a4a10',glow:'#5a3810'}
+  effervescent:{l:'Champagne',g:'#26331c',g2:'#d8c27a',cap:'#d4b27a',glow:'#3a3a1c'},
+  liquoreux:{l:'Liquoreux',g:'#94540e',g2:'#f2b241',cap:'#7a4a10',glow:'#5a3810'},
+  spiritueux:{l:'Spiritueux',g:'#4a2808',g2:'#d98f3e',cap:'#24130a',glow:'#4a2a10'}
 };
-const ORDER=['rouge','blanc','rose','effervescent','liquoreux'];
+const ORDER=['rouge','blanc','rose','effervescent','liquoreux','spiritueux'];
+const SPI=['Whisky','Rhum','Cognac','Armagnac','Calvados','Gin','Vodka','Tequila & mezcal','Eau-de-vie','Liqueur','Porto & vins doux','Autre'];
+const SPIKW=[['Whisky','whisky|whiskey|scotch|bourbon|single malt|blended|malt'],['Rhum','rhum|rum|ron|cachaca'],['Cognac','cognac'],['Armagnac','armagnac'],['Calvados','calvados|pommeau'],['Gin','gin'],['Vodka','vodka'],['Tequila & mezcal','tequila|mezcal'],['Eau-de-vie','eau de vie|poire williams|mirabelle|kirsch|framboise|marc|grappa|prune|pisco|brandy'],['Liqueur','liqueur|chartreuse|amaretto|limoncello|creme de|cointreau|grand marnier|baileys|get 27|bénédictine|benedictine|absinthe|pastis|anis'],['Porto & vins doux','porto|port|madere|madeira|xeres|sherry|pineau|banyuls|maury|rivesaltes|marsala']];
+const isSpi=w=>w&&w.couleur==='spiritueux';
+function estSpi(d){if(!d)return false;if(d.couleur==='spiritueux')return true;if(SPI.includes(d.type_spi)&&d.type_spi!=='Autre'&&d.type_spi!=='Porto & vins doux')return true;if(+d.degre>=25)return true;
+  const t=' '+nrm([d.appellation,d.nom,d.domaine].join(' '))+' ';return SPIKW.slice(0,10).some(([k,re])=>new RegExp('\\b('+re+')\\b').test(t))&&!/\b(vin|chateau|cru)\b/.test(nrm(d.appellation))}
+function guessSpi(w){if(SPI.includes(w.type_spi))return w.type_spi;const t=' '+nrm([w.type_spi,w.appellation,w.nom,w.domaine].join(' '))+' ';for(const [k,re] of SPIKW)if(new RegExp('\\b('+re+')\\b').test(t))return k;return 'Autre'}
+const motV=(n,spi)=>spi?`${n} spiritueux`:plural(n,'vin');
+const NIVEAUX=[['pleine','Pleine'],['entamee','Entamée'],['moitie','À moitié'],['fin','Presque vide']];
 const TAGS=['agneau','boeuf','gibier','porc','volaille','poisson','fruits_de_mer','crustaces','fromage_pate_dure','fromage_chevre','fromage_bleu','charcuterie','foie_gras','cuisine_epicee','pates_pizza','legumes','champignons','barbecue','dessert_chocolat','dessert_fruits','aperitif'];
 const KW=[[/agneau|gigot|souris|navarin|m[ée]choui|c[ôo]telette/,'agneau'],[/b(œ|oe)uf|entrec[ôo]te|c[ôo]te de b|bavette|steak|bourguignon|tartare|pot-au-feu|daube|rumsteck/,'boeuf'],[/gibier|chevreuil|sanglier|biche|li[èe]vre|canard|magret|pigeon|faisan|perdrix/,'gibier'],[/porc|jambon|filet mignon|travers|saucisse|choucroute|cassoulet/,'porc'],[/poulet|volaille|dinde|chapon|pintade|caille|lapin|veau|blanquette/,'volaille'],[/poisson|saumon|\bbar\b|dorade|cabillaud|sole|truite|thon|lotte|turbot|bouillabaisse/,'poisson'],[/hu[îi]tre|moule|coquillage|fruits de mer|bulot|palourde/,'fruits_de_mer'],[/homard|langouste|crevette|gambas|crabe|saint-jacques|st jacques|langoustine/,'crustaces'],[/comt[ée]|beaufort|gruy[èe]re|cantal|fromage|parmesan|raclette|fondue|tartiflette|reblochon/,'fromage_pate_dure'],[/ch[èe]vre|crottin/,'fromage_chevre'],[/roquefort|\bbleu|fourme/,'fromage_bleu'],[/charcut|saucisson|p[âa]t[ée]|terrine|rillette/,'charcuterie'],[/foie gras/,'foie_gras'],[/[ée]pic|curry|tha[ïi]|indien|asiat|chinois|tajine|couscous|sushi|mexicain/,'cuisine_epicee'],[/p[âa]tes|pizza|lasagne|italien|risotto|bolognaise/,'pates_pizza'],[/l[ée]gume|v[ée]g[ée]|salade|ratatouille|quiche/,'legumes'],[/champignon|c[èe]pe|truffe|morille|girolle/,'champignons'],[/barbecue|grill|plancha|brochette|merguez/,'barbecue'],[/chocolat|fondant|for[êe]t noire/,'dessert_chocolat'],[/dessert|tarte|fruit|g[âa]teau|crumble|fraise|pomme|b[ûu]che|galette|cr[èe]me br[ûu]l/,'dessert_fruits'],[/ap[ée]ro|ap[ée]ritif|amuse|toast|blinis/,'aperitif']];
-let PLATS=[];const DISHES_DEFAULT=["Gigot d'agneau","Côte de bœuf","Poulet rôti","Poisson grillé","Fruits de mer","Plateau de fromages","Raclette","Gibier","Foie gras","Dessert au chocolat","Apéritif"];
+let PLATS=[];const DISHES_DEFAULT=["Gigot d'agneau","Côte de bœuf","Poulet rôti","Poisson grillé","Fruits de mer","Plateau de fromages","Raclette","Gibier","Foie gras","Dessert au chocolat","Apéritif","Digestif"];
 
 /* ---------- stockage (sur le téléphone) ---------- */
 const S={get key(){return ls('mc2_key')||''},set key(v){ls('mc2_key',v)},get model(){return ls('mc2_model')||MODEL_DEFAULT}};
+const NATIF=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+/* ---------- relais My Sommelier (clé IA côté serveur) ---------- */
+const RELAIS='';/* adresse du relais Cloudflare, ex. https://ma-cave-relais.xxxx.workers.dev */
+function relaisId(){let u=ls('mc2_uid');if(!u){u='pwa-'+(crypto.randomUUID?crypto.randomUUID():uid()+uid()+uid());ls('mc2_uid',u)}return u}
+async function relais(chemin,corps){const h={'x-macave-user':relaisId()};if(ls('mc2_premium')==='1')h['x-macave-premium']='1';if(corps)h['content-type']='application/json';
+  const r=await fetch(RELAIS+chemin,{method:corps?'POST':'GET',headers:h,body:corps?JSON.stringify(corps):undefined});let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error('relais '+r.status);e.code=j&&j.erreur;e.gentil=j&&j.message;throw e}return j}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 let db=null,wines=[],filter='tout';
-function idb(){return new Promise(res=>{try{const r=indexedDB.open('macave2',1);r.onupgradeneeded=()=>r.result.createObjectStore('wines',{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('macave2',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('wines'))d.createObjectStore('wines',{keyPath:'id'});if(!d.objectStoreNames.contains('bues'))d.createObjectStore('bues',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
 function tx(mode,fn){return new Promise(res=>{if(!db)return res();try{const t=db.transaction('wines',mode);const r=fn(t.objectStore('wines'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res()}catch(e){res()}})}
 const dbAll=()=>tx('readonly',s=>s.getAll());
 const dbPut=w=>tx('readwrite',s=>s.put(w));
 const dbDel=id=>tx('readwrite',s=>s.delete(id));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* bouteilles bues : une entrée par bouteille ouverte, avec une copie du vin pour pouvoir le racheter */
+let bues=[];
+function txb(mode,fn){return new Promise(res=>{if(!db)return res();try{const t=db.transaction('bues',mode);const r=fn(t.objectStore('bues'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res()}catch(e){res()}})}
+const buAll=()=>txb('readonly',s=>s.getAll()),buPut=b=>txb('readwrite',s=>s.put(b)),buClear=()=>txb('readwrite',s=>s.clear());
+const SNAP=['type_spi','age','degre','niveau','nom','cuvee','domaine','appellation','region','pays','annee','couleur','cepages','garde_de','garde_a','temperature','degustation','accords','tags','photo','photo_full','emplacement','prix'];
+function snapOf(w){const s={};SNAP.forEach(k=>{if(w[k]!=null&&w[k]!=='')s[k]=w[k]});return s}
+const prixOf=w=>{const p=parseFloat(String(w.prix==null?'':w.prix).replace(',','.'));return p>0?p:0};
+const euro=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:Math.round(n)===n?0:2,maximumFractionDigits:2})+' €';
+const dateFR=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const emplList=()=>`<datalist id="empllist">${[...new Set(wines.map(w=>w.emplacement).filter(Boolean))].sort().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
 async function persistAsk(){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}}
 
 /* ---------- petits outils ---------- */
 const C=w=>COL[w.couleur]||COL.rouge;
 const title=w=>w.nom||w.domaine||'Vin sans nom';
 function subline(w){return [w.cuvee,w.nom&&w.domaine&&w.domaine!==w.nom?w.domaine:null,w.appellation&&w.appellation!==w.nom?w.appellation.split(' (')[0]:null,w.annee].filter(Boolean).join(' · ')}
-function apogee(w){const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return null;if(Y<a)return{c:'wait',t:'À garder jusqu\'en '+a};if(Y>b)return{c:'late',t:'À boire vite'};return{c:'good',t:'À son apogée'}}
-function bottleSVG(w){const c=C(w),lab=esc((w.domaine||w.nom||'').slice(0,22)),yr=esc(w.annee||'');const bub=w.couleur==='effervescent';
+function apogee(w){if(isSpi(w))return null;const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return null;if(Y<a)return{c:'wait',t:'À garder jusqu\'en '+a};if(Y>b)return{c:'late',t:'À boire vite'};return{c:'good',t:'À son apogée'}}
+function bottleSVG(w){const c=C(w),lab=esc((w.domaine||w.nom||'').slice(0,22)),yr=esc(isSpi(w)?(w.age||w.annee||''):(w.annee||''));const bub=w.couleur==='effervescent';
+if(isSpi(w))return `<svg viewBox="0 0 120 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gl${w.id}" x1="0" x2="1"><stop offset="0" stop-color="${c.g}" stop-opacity=".9"/><stop offset=".3" stop-color="${c.g2}"/><stop offset=".55" stop-color="${c.g}"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+<path d="M50 40h20v44c0 10 38 12 38 34v246q0 12-12 12H24q-12 0-12-12V118c0-22 38-24 38-34z" fill="url(#gl${w.id})"/>
+<path d="M44 12h32v34H44z" fill="${c.cap}"/><path d="M44 12h32v7H44z" fill="#000" opacity=".3"/>
+<rect x="20" y="190" width="80" height="120" rx="4" fill="#f3ead8"/><rect x="24" y="194" width="72" height="112" rx="2" fill="none" stroke="#b49762" stroke-width=".8"/>
+<text x="60" y="236" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" fill="#3a1d12">${lab}</text>
+<line x1="40" y1="246" x2="80" y2="246" stroke="#b49762" stroke-width=".8"/>
+<text x="60" y="276" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#6a3a12">${yr}</text>
+<path d="M22 120q6-18 18-24v270H28q-6 0-6-6z" fill="#fff" opacity=".1"/></svg>`;
 return `<svg viewBox="0 0 120 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gl${w.id}" x1="0" x2="1"><stop offset="0" stop-color="${c.g}" stop-opacity=".9"/><stop offset=".3" stop-color="${c.g2}"/><stop offset=".55" stop-color="${c.g}"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
 <path d="M48 8h24v${bub?70:80}c0 26 34 40 34 84v262q0 12-12 12H26q-12 0-12-12V${bub?170:172}c0-44 34-58 34-84z" fill="url(#gl${w.id})"/>
 <path d="M46 4h28v${bub?62:54}H46z" fill="${c.cap}"/><path d="M46 4h28v8H46z" fill="#000" opacity=".25"/>
@@ -374,11 +434,11 @@ v.classList.add('on');d.classList.add('on');d.querySelector('.no').focus()})}
 
 /* ---------- navigation ---------- */
 function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));window.scrollTo(0,0);if(v==='add')addStart();if(v==='cave')renderCave();if(v==='boire')renderBoire();if(v==='bilan')renderBilan()}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='cave')nav={c:null,r:null};go(t.dataset.v)});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='cave'){nav={c:null,r:null};$('#srch').value=''}go(t.dataset.v)});
 
 /* ---------- MA CAVE : catégories › régions › liste ---------- */
 function sorted(){return wines.slice().sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
-const CATS=[{k:'rouge',l:'Rouges',bg:'radial-gradient(120% 140% at 85% 100%,#7a1428,#3a0a14 55%,#1c070b)'},{k:'blanc',l:'Blancs',bg:'radial-gradient(120% 140% at 85% 100%,#8a7432,#3a3014 55%,#1a160a)'},{k:'rose',l:'Rosés',bg:'radial-gradient(120% 140% at 85% 100%,#b0606c,#4a1e26 55%,#1e0c10)'},{k:'effervescent',l:'Champagnes',bg:'radial-gradient(120% 140% at 85% 100%,#a8843e,#3a2c12 55%,#120d06)'},{k:'liquoreux',l:'Liquoreux',bg:'radial-gradient(120% 140% at 85% 100%,#a8661a,#3a240a 55%,#140c04)'}];
+const CATS=[{k:'rouge',l:'Rouges',bg:'radial-gradient(120% 140% at 85% 100%,#7a1428,#3a0a14 55%,#1c070b)'},{k:'blanc',l:'Blancs',bg:'radial-gradient(120% 140% at 85% 100%,#8a7432,#3a3014 55%,#1a160a)'},{k:'rose',l:'Rosés',bg:'radial-gradient(120% 140% at 85% 100%,#b0606c,#4a1e26 55%,#1e0c10)'},{k:'effervescent',l:'Champagnes',bg:'radial-gradient(120% 140% at 85% 100%,#a8843e,#3a2c12 55%,#120d06)'},{k:'liquoreux',l:'Liquoreux',bg:'radial-gradient(120% 140% at 85% 100%,#a8661a,#3a240a 55%,#140c04)'},{k:'spiritueux',l:'Spiritueux',bg:'radial-gradient(120% 140% at 85% 100%,#9a5a1e,#3a1e08 55%,#140a04)'}];
 const REGIONS=['Bordeaux','Bourgogne','Beaujolais','Vallée du Rhône','Loire','Alsace','Champagne','Provence','Languedoc','Roussillon','Sud-Ouest','Jura','Savoie','Corse','Italie','Espagne','Portugal','Allemagne','Autre pays'];
 const REGKW=[['Champagne','champagne'],['Alsace','alsace|gewurz|riesling|sylvaner'],['Beaujolais','beaujolais|morgon|fleurie|moulin a vent|moulinavent|brouilly|julienas|chiroubles|saint amour|regnie|chenas'],
 ['Bourgogne','bourgogne|chablis|meursault|pommard|volnay|beaune|nuits|gevrey|chambertin|chassagne|puligny|montrachet|mercurey|givry|rully|macon|pouilly fuisse|saint veran|santenay|savigny|aloxe|corton|vosne|chambolle|morey|marsannay|fixin|auxey|monthelie|saint romain|saint aubin|maranges|irancy|vire clesse|montagny|ladoix|pernand|clos de vougeot|vougeot|echezeaux|musigny|cote de beaune|cote de nuits|hautes cotes'],
@@ -399,15 +459,16 @@ function guessRegion(w){const reg=nrm(w.region);
   for(const [r,k] of REGKW)if(new RegExp('\\b('+k+')\\b').test(txt))return r;
   if(w.pays&&!/france/i.test(w.pays))return REGIONS.includes(w.pays)?w.pays:'Autre pays';
   return ''}
-function macro(w){return guessRegion(w)||(w.region?w.region.split(' · ')[0]:'Autres')}
+function macro(w){if(isSpi(w))return guessSpi(w);return guessRegion(w)||(w.region?w.region.split(' · ')[0]:'Autres')}
 function subreg(w){const p=(w.region||'').split(' · ');return p[1]||(/(nord|sud)/i.test(p[0])?p[0]:'')}
 let nav={c:null,r:null};
 const cnt=ws=>ws.reduce((s,w)=>s+(+w.qty||0),0);
 const plural=(n,a)=>`${n} ${a}${n>1?'s':''}`;
 const hasPic=w=>/^(data:|photos\/)/.test(String(w.photo||''));
-function niche(w,i){return `<button class="niche" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span><span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc([w.annee,w.cuvee].filter(Boolean).join(' · '))}</i></span></button>`}
+function niche(w,i){return `<button class="niche" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span><span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc((isSpi(w)?[w.age,w.niveau&&w.niveau!=='pleine'?NIVEAUX.find(n=>n[0]===w.niveau)[1].toLowerCase():null]:[w.annee,w.cuvee]).filter(Boolean).join(' · '))}</i></span></button>`}
 function backBtn(label){return `<button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>${esc(label)}</button>`}
 function kick(){}
+const rowHTML=w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${w.emplacement?`<span class="loc">📍 ${esc(w.emplacement)}</span>`:''}${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`;
 function renderCave(){
   const box=$('#wheel'),tot=cnt(wines);
   if(nav.c&&!wines.some(w=>w.couleur===nav.c))nav={c:null,r:null};
@@ -415,30 +476,39 @@ function renderCave(){
   $('#hint').style.display=nav.r?'':'none';$('#list').innerHTML='';
   $('#v-cave .top h1').textContent=nav.r||(nav.c?CATS.find(c=>c.k===nav.c).l:'Ma cave');
   $('#backwrap').innerHTML=nav.r?backBtn(CATS.find(c=>c.k===nav.c).l):nav.c?backBtn('Ma cave'):'';
+  const q=nrm($('#srch').value).trim();$('#srchw').style.display=nav.c||!wines.length?'none':'';
+  const locs=[...new Set(wines.filter(w=>w.emplacement&&(+w.qty||0)>0).map(w=>w.emplacement.trim()))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  $('#locs').innerHTML=locs.map(l=>`<button class="dish loc-chip${nrm(l).trim()===q?' on':''}" data-l="${esc(l)}">📍 ${esc(l)}</button>`).join('');
+  if(!nav.c&&q){const M=sorted().filter(w=>nrm([w.nom,w.cuvee,w.domaine,w.appellation,w.region,w.emplacement,w.annee].join(' ')).includes(q));
+    $('#stats').innerHTML=M.length?`<b>${cnt(M)}</b> bouteille${cnt(M)>1?'s':''} · <b>${M.length}</b> ${M.length>1?'vins trouvés':'vin trouvé'}`:'Aucun vin trouvé';box.innerHTML='';
+    $('#list').innerHTML=M.map(rowHTML).join('');document.querySelectorAll('#list .row').forEach(bindSwipe);$('#hint').style.display=M.length?'':'none';return}
   if(!nav.c){ /* accueil : grandes catégories */
-    $('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteilles · <b>${wines.length}</b> vins`:'Votre cave est vide pour le moment';
+    const nS=wines.filter(isSpi).length,nV=wines.length-nS;$('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteilles${nV?` · <b>${plural(nV,'vin')}</b>`:''}${nS?` · <b>${nS} spiritueux</b>`:''}`:'Votre cave est vide pour le moment';
     const urg=wines.filter(w=>(+w.qty||0)>0&&['late','soon'].includes(etat(w)));
     box.innerHTML=(urg.length?`<button class="soonbar" id="soonbar"><span>🍷 <b>${plural(cnt(urg),'bouteille')}</b> à ouvrir bientôt</span><span>›</span></button>`:'')+CATS.filter(c=>c.k!=='liquoreux'||wines.some(w=>w.couleur==='liquoreux')).map(c=>{const ws=wines.filter(w=>w.couleur===c.k);
       const pics=ws.filter(hasPic).filter(w=>!w.photo_full).sort((a,b)=>(+b.qty||0)-(+a.qty||0)).slice(0,4);
-      return `<button class="cat${ws.length?'':' empty'}" data-c="${c.k}" style="background:${c.bg}"><span class="ct"><b>${esc(c.l)}</b><i>${ws.length?`${plural(cnt(ws),'bouteille')} · ${plural(ws.length,'vin')}`:'Aucun pour l’instant'}</i></span><span class="cb">${pics.map((w,i)=>`<img src="${esc(w.photo)}" alt="" style="--i:${i}">`).join('')}</span>${ws.length?'<span class="go">›</span>':''}</button>`}).join('');
+      return `<button class="cat${ws.length?'':' empty'}" data-c="${c.k}" style="background:${c.bg}"><span class="ct"><b>${esc(c.l)}</b><i>${ws.length?`${plural(cnt(ws),'bouteille')} · ${motV(ws.length,c.k==='spiritueux')}`:'Aucun pour l’instant'}</i></span><span class="cb">${pics.map((w,i)=>`<img src="${esc(w.photo)}" alt="" style="--i:${i}">`).join('')}</span>${ws.length?'<span class="go">›</span>':''}</button>`}).join('');
+    if(!wines.length)box.insertAdjacentHTML('beforeend',achatVide());
     return}
   const inC=wines.filter(w=>w.couleur===nav.c);
   if(!nav.r){ /* niveau 2 : les régions, en vitrine */
-    $('#stats').innerHTML=`<b>${cnt(inC)}</b> bouteilles · <b>${inC.length}</b> vins`;
+    const spiC=nav.c==='spiritueux';$('#stats').innerHTML=`<b>${cnt(inC)}</b> bouteilles · <b>${motV(inC.length,spiC)}</b>`;
     const g={};sorted().filter(w=>w.couleur===nav.c).forEach(w=>{(g[macro(w)]=g[macro(w)]||[]).push(w)});
-    box.innerHTML=Object.keys(g).sort((a,b)=>cnt(g[b])-cnt(g[a])).map(r=>`<section class="shelf"><button class="shh" data-r="${esc(r)}"><h2>${esc(r)}</h2><span>${plural(g[r].length,'vin')} · ${cnt(g[r])} bout.</span><em>Voir la liste ›</em></button><div class="row-s">${g[r].map(niche).join('')}</div></section>`).join('');
+    box.innerHTML=Object.keys(g).sort((a,b)=>cnt(g[b])-cnt(g[a])).map(r=>`<section class="shelf"><button class="shh" data-r="${esc(r)}"><h2>${esc(r)}</h2><span>${motV(g[r].length,spiC)} · ${cnt(g[r])} bout.</span><em>Voir la liste ›</em></button><div class="row-s">${g[r].map(niche).join('')}</div></section>`).join('')+achatCat(nav.c,Object.keys(g));
     return}
   /* niveau 3 : la liste de la région */
   const L=sorted().filter(w=>w.couleur===nav.c&&macro(w)===nav.r);
-  $('#stats').innerHTML=`<b>${cnt(L)}</b> bouteilles · <b>${L.length}</b> vins`;box.innerHTML='';
+  $('#stats').innerHTML=`<b>${cnt(L)}</b> bouteilles · <b>${motV(L.length,nav.c==='spiritueux')}</b>`;box.innerHTML='';
   let last=null,h='';
   for(const w of L){const s=subreg(w);if(s&&s!==last){h+=`<h3 class="subh">${esc(s)}</h3>`;last=s}
-    h+=`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`}
+    h+=rowHTML(w)}
   $('#list').innerHTML=h;document.querySelectorAll('#list .row').forEach(bindSwipe)}
 function goNav(n){nav=n;renderCave();window.scrollTo({top:0})}
 $('#wheel').addEventListener('click',e=>{if(e.target.closest('#soonbar')){go('boire');return}const c=e.target.closest('.cat');if(c&&!c.classList.contains('empty')){goNav({c:c.dataset.c,r:null});return}
   const h=e.target.closest('.shh');if(h){goNav({c:nav.c,r:h.dataset.r});return}
   const n=e.target.closest('.niche');if(n)openWine(n.dataset.id)});
+$('#srch').addEventListener('input',()=>renderCave());
+$('#locs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#srch').value=nrm($('#srch').value).trim()===nrm(b.dataset.l).trim()?'':b.dataset.l;renderCave()});
 $('#backwrap').addEventListener('click',e=>{if(e.target.closest('#back'))goNav(nav.r?{c:nav.c,r:null}:{c:null,r:null})});
 /* glisser pour supprimer */
 function closeRows(except){document.querySelectorAll('.row.open').forEach(r=>{if(r!==except){r.classList.remove('open');r.querySelector('.fg').style.transform=''}})}
@@ -453,23 +523,25 @@ function bindSwipe(row){const fg=row.querySelector('.fg');let x0,y0,lock,dx=0,ba
   row.querySelector('.del').addEventListener('click',()=>askDelete(row.dataset.id));
 }
 async function askDelete(id){const w=wines.find(x=>x.id===id);if(!w)return;
-  const ok=await confirmBox({titre:'Retirer ce vin ?',texte:`« ${title(w)}${w.annee?' '+w.annee:''} » sera retiré de votre cave.`});
-  if(ok){wines=wines.filter(x=>x.id!==id);await dbDel(id);closeSheet();renderCave();toast('Vin retiré de la cave')}else closeRows()}
+  const ok=await confirmBox({titre:isSpi(w)?'Retirer ce spiritueux ?':'Retirer ce vin ?',texte:`« ${title(w)}${w.annee?' '+w.annee:''} » sera retiré de votre cave.`});
+  if(ok){wines=wines.filter(x=>x.id!==id);await dbDel(id);closeSheet();renderCave();toast(isSpi(w)?'Spiritueux retiré de la cave':'Vin retiré de la cave')}else closeRows()}
 
 /* ---------- FICHE BOUTEILLE ---------- */
 function openSheet(html){const s=$('#sheet');s.innerHTML=html;s.scrollTop=0;$('#veil').classList.add('on');s.classList.add('on');document.body.style.overflow='hidden'}
 function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');document.body.style.overflow=''}
 $('#veil').onclick=closeSheet;
-function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apogee(w),c=C(w);
-  const info=[['Appellation',w.appellation],['Domaine',w.nom!==w.domaine?w.domaine:''],['Région',[w.region,w.pays&&w.pays!=='France'?w.pays:null].filter(Boolean).join(', ')],['Cépages',w.cepages],['Millésime',w.annee],['À boire',w.garde_de&&w.garde_a?`${w.garde_de} – ${w.garde_a}`:''],['Service',w.temperature]].filter(x=>x[1]);
+function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apogee(w),c=C(w),spi=isSpi(w);
+  const info=spi?[['Emplacement',w.emplacement],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Type',guessSpi(w)],['Âge',w.age],['Degré',w.degre?String(w.degre).replace('.',',')+' %':''],['Distillerie / maison',w.nom!==w.domaine?w.domaine:''],['Appellation',w.appellation],['Origine',[w.region,w.pays].filter(Boolean).join(', ')],['Millésime',w.annee],['Service',w.temperature]].filter(x=>x[1]):[['Emplacement',w.emplacement],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Appellation',w.appellation],['Domaine',w.nom!==w.domaine?w.domaine:''],['Région',[w.region,w.pays&&w.pays!=='France'?w.pays:null].filter(Boolean).join(', ')],['Cépages',w.cepages],['Millésime',w.annee],['À boire',w.garde_de&&w.garde_a?`${w.garde_de} – ${w.garde_a}`:''],['Service',w.temperature]].filter(x=>x[1]);
   openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div>
   <div class="dhero" style="--glow:${c.glow}">${w.photo_full&&!String(w.photo||'').startsWith('data:')?`<img src="${esc(w.photo_full)}" alt="" style="border-radius:14px;max-width:86%;object-fit:contain">`:visual(w)}</div>
   <div class="dbody">
     ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}
     <h2>${esc(title(w))}</h2>${w.cuvee?`<div class="dom" style="color:var(--ink);font-family:var(--serif);font-size:22px;margin:-2px 0 10px">${esc(w.cuvee)}</div>`:''}
-    <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${c.l}</span>${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
+    <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${spi?esc(guessSpi(w)):c.l}</span>${spi&&w.age?`<span class="bd">${esc(w.age)}</span>`:''}${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
     <div class="stock"><div class="step" style="border:0"><span class="l">Bouteilles<br>en cave</span><div class="stepper"><button data-q="-1" aria-label="Une de moins">−</button><output id="dq">${+w.qty||0}</output><button data-q="1" aria-label="Une de plus">+</button></div></div>
-    <button class="big" id="open1">J'ouvre une bouteille</button></div>
+    ${spi?`<div class="niv"><span class="l">Bouteille ouverte</span><div class="nivb">${NIVEAUX.map(([k,l])=>`<button class="dish${(w.niveau||'pleine')===k?' on':''}" data-n="${k}">${l}</button>`).join('')}</div></div><button class="big" id="open1">Bouteille terminée</button>`:`<button class="big" id="open1">J'ouvre une bouteille</button>`}</div>
+    ${(()=>{const l=lienVin(w);if(!l)return '';const fin=spi?((+w.qty||0)<=1&&['moitie','fin'].includes(w.niveau)):(+w.qty||0)<=1;if(!fin)return '';
+      return `<div class="achat">${arow(spi?'Bientôt la fin de la bouteille':'C\'est votre dernière bouteille',(spi?'En racheter, ou découvrir un autre ':'Trouver des ')+(l.libelle||'bouteilles')+(l.partenaire?' · chez '+l.partenaire:''),l.url)}${EVIN()}</div>`})()}
     ${w.accords&&w.accords.length?`<h3 style="margin-top:26px">Avec quoi le servir</h3><div class="pairs">${w.accords.map(a=>`<div class="pair">${esc(a)}</div>`).join('')}</div>`:''}
     ${w.degustation?`<h3>En bouche</h3><p class="taste">${esc(w.degustation)}</p>`:''}
     ${info.length?`<div class="grid">${info.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}
@@ -477,27 +549,96 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
     ${w.note?`<div class="err" style="background:rgba(212,178,122,.1);border-color:var(--line);color:var(--gold2)">À vérifier : ${esc(w.note)}</div>`:''}
     <button class="ghost" id="edit1">Modifier les infos</button>
     <button class="ghost" id="rephoto">${w.photo&&!String(w.photo).startsWith('bouteilles/')?'Reprendre la photo':'Photographier cette bouteille'}</button>
-    <button class="dangerlink" id="rm">Retirer ce vin de ma cave</button>
+    <button class="dangerlink" id="rm">Retirer ce ${spi?'spiritueux':'vin'} de ma cave</button>
   </div>`);
   const s=$('#sheet');s.querySelector('.x').onclick=closeSheet;
   s.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setQty(w,(+w.qty||0)+ +b.dataset.q));
-  $('#open1').onclick=async()=>{if((+w.qty||0)<=1){const ok=await confirmBox({titre:'C\'était la dernière !',texte:'Retirer ce vin de la cave ?',oui:'Oui, la retirer',non:'Non, la garder',icone:false});if(ok){wines=wines.filter(x=>x.id!==w.id);await dbDel(w.id);closeSheet();renderCave();toast('Santé ! 🍷')}return}
-    await setQty(w,w.qty-1);toast(`Santé ! Il en reste ${w.qty}`)};
+  s.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{w.niveau=b.dataset.n;await dbPut(w);s.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',x===b));renderCave();vibrate()});
+  $('#open1').onclick=async()=>{const snap=snapOf(w);let reste;
+    if((+w.qty||0)<=1){const ok=await confirmBox({titre:'C\'était la dernière !',texte:'Le vin quittera votre cave. Vous le retrouverez dans « Bouteilles bues », dans l\'onglet Bilan.',oui:'Je l\'ouvre',non:'Annuler',icone:false});if(!ok)return;
+      wines=wines.filter(x=>x.id!==w.id);await dbDel(w.id);renderCave();reste=0}
+    else{if(spi)w.niveau='pleine';await setQty(w,w.qty-1);reste=w.qty}
+    rateSheet(snap,w.id,reste)};
   $('#rm').onclick=()=>askDelete(w.id);
   $('#edit1').onclick=()=>editWine(w.id);
   $('#rephoto').onclick=()=>photoChoice(w.id);
 }
 async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o)o.textContent=q;vibrate();renderCave()}
 
+const OCCS=['En famille','Entre amis','Une fête','Un soir comme les autres'];
+function rateSheet(snap,wid,reste){let note=0;
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Santé ! 🍷</h2>
+  <p class="sub">${reste?`Il vous en reste ${plural(reste,'bouteille')}.`:'C\'était la dernière bouteille.'} Voulez-vous garder un souvenir de ce vin ?</p>
+  <div class="card"><b>${esc(title(snap))}</b><p style="margin:4px 0 0">${esc(subline(snap))}</p></div>
+  <h3>Votre note</h3><div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} étoile${n>1?'s':''} sur 5">★</button>`).join('')}</div>
+  <label class="lbl">L'occasion<input id="r_occ" placeholder="ex. Anniversaire de Paul"></label>
+  <div class="occs" id="occs">${OCCS.map(o=>`<button class="dish" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <label class="lbl">Un mot ?<textarea id="r_mot" rows="3" placeholder="ex. Superbe, à racheter"></textarea></label>
+  <button class="big" id="r_ok" style="margin-top:20px">Garder ce souvenir</button><button class="ghost" id="r_skip">Pas maintenant</button></div>`);
+  const s=$('#sheet'),paint=()=>s.querySelectorAll('#stars button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=note));
+  s.querySelectorAll('#stars button').forEach(b=>b.onclick=()=>{note=+b.dataset.n===note?0:+b.dataset.n;paint();vibrate()});
+  s.querySelectorAll('#occs .dish').forEach(b=>b.onclick=()=>{$('#r_occ').value=b.dataset.o;s.querySelectorAll('#occs .dish').forEach(x=>x.classList.toggle('on',x===b))});
+  const garder=async avecNote=>{const e={id:uid(),wid,date:Date.now(),vin:snap};
+    if(avecNote){e.note=note||null;e.occasion=$('#r_occ').value.trim();e.mot=$('#r_mot').value.trim()}
+    bues.unshift(e);await buPut(e);closeSheet();toast(avecNote?'Souvenir enregistré. Santé !':'Santé ! 🍷')};
+  $('#r_ok').onclick=()=>garder(true);$('#r_skip').onclick=()=>garder(false);s.querySelector('.x').onclick=()=>garder(false)}
+function starsHTML(n){return n?`<span class="hs">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:''}
+function openBue(id){const e=bues.find(x=>x.id===id);if(!e)return;const w=Object.assign({id:'b'+e.id},e.vin),c=C(w);
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div>
+  <div class="dhero" style="--glow:${c.glow}">${visual(w)}</div><div class="dbody">
+  ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}<h2>${esc(title(w))}</h2>
+  <div class="badges"><span class="bd">Ouverte le ${esc(dateFR(e.date))}</span>${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}</div>
+  ${e.note?`<h3 style="margin-top:20px">Votre note</h3><div style="font-size:30px">${starsHTML(e.note)}</div>`:''}
+  ${e.occasion?`<h3 style="margin-top:20px">L'occasion</h3><p class="taste">${esc(e.occasion)}</p>`:''}
+  ${e.mot?`<h3 style="margin-top:20px">Votre mot</h3><p class="taste">${esc(e.mot)}</p>`:''}
+  <button class="big" id="rachat" style="margin-top:22px">J'en ai racheté : remettre en cave</button>
+  ${lienVin(w)?`<button class="ghost buy1" data-u="${esc(lienVin(w).url)}">Où la racheter ?</button><p class="evin" style="text-align:center">${esc(lienVin(w).partenaire?'Chez '+lienVin(w).partenaire+', '+lienVin(w).libelle:lienVin(w).libelle)}</p>${mentionHTML()}`:''}</div>`);
+  const b1=$('#sheet .buy1');if(b1)b1.onclick=()=>ouvrirLien(b1.dataset.u);
+  $('#sheet .x').onclick=closeSheet;
+  $('#rachat').onclick=async()=>{const ex=wines.find(x=>same(x,e.vin));
+    if(ex){ex.qty=(+ex.qty||0)+1;await dbPut(ex)}else{const n=Object.assign({},e.vin,{id:uid(),qty:1,added:Date.now()});wines.push(n);await dbPut(n)}
+    closeSheet();renderCave();renderBilan();toast('Une bouteille remise dans votre cave')}}
+function histHTML(){
+  if(!bues.length)return `<div class="bsec"><h2>Bouteilles bues</h2><p class="summ">Quand vous ouvrez une bouteille (bouton « J'ouvre une bouteille » sur sa fiche), elle s'ajoute ici avec votre note.</p></div>`;
+  return `<div class="bsec"><h2>Bouteilles bues</h2><p>${bues.length>1?`${bues.length} bouteilles ouvertes`:'1 bouteille ouverte'}. Touchez-en une pour la revoir ou la racheter.</p>${bues.map(e=>{const w=Object.assign({id:'h'+e.id},e.vin);
+    return `<button class="brow hist" data-b="${e.id}"><span class="th">${visual(w)}</span><span><span class="n">${esc(title(w))}</span><span class="s">${esc([w.annee,dateFR(e.date),e.occasion].filter(Boolean).join(' · '))}</span>${starsHTML(e.note)}</span></button>`}).join('')}</div>`}
+/* ---------- « Où l'acheter ? » : liens vers un caviste en ligne, servis par le relais ---------- */
+let LIENS=null;try{LIENS=JSON.parse(ls('mc2_liens')||'null')}catch(e){}
+function chargerLiens(){if(!RELAIS)return;fetch(RELAIS+'/v1/liens').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.familles){const neuf=!LIENS;LIENS=j;ls('mc2_liens',JSON.stringify(j));if(neuf&&$('#v-bilan').classList.contains('on'))renderBilan();if($('#v-cave').classList.contains('on'))renderCave()}}).catch(()=>{})}
+function ouvrirLien(url){if(!/^https:\/\//.test(url))return;const B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
+  if(B)B.open({url}).catch(()=>window.open(url,'_blank','noopener'));else window.open(url,'_blank','noopener')}
+const COUL_L={rouge:'rouges',blanc:'blancs',rose:'rosés',effervescent:'champagnes',liquoreux:'liquoreux',spiritueux:'spiritueux'};
+const EVIN=()=>`<p class="evin">${esc((LIENS&&LIENS.mention)||'L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération.')}</p>`;
+function arow(titre,sous,u){return `<div class="arow"><div><b>${esc(titre)}</b><span>${esc(sous)}</span></div><button class="buy buyx" data-u="${esc(u)}">Où l'acheter ?</button></div>`}
+/* en bas d'une catégorie : compléter (spiritueux : les grands types absents) */
+function achatCat(c,presents){const L=LIENS||{},co=(L.couleurs||{})[c];if(!co)return '';
+  if(c==='spiritueux'){const manq=['Whisky','Rhum','Cognac','Armagnac','Gin'].filter(t=>!presents.includes(t));
+    const rows=manq.slice(0,3).map(t=>{const r=(L.regions||{})[t]||co;return arow(`Pas encore de ${t.toLowerCase()}`,`Pour compléter votre bar${r.partenaire?' · chez '+r.partenaire:''}`,r.url)}).join('');
+    return `<div class="achat" style="margin:22px 0 10px">${rows||arow('Compléter votre bar','Whisky, rhum, cognac, armagnac…'+(co.partenaire?' · chez '+co.partenaire:''),co.url)}${EVIN()}</div>`}
+  return `<div class="achat" style="margin:22px 0 10px">${arow('Compléter vos '+(COUL_L[c]||'vins'),(co.libelle?co.libelle[0].toUpperCase()+co.libelle.slice(1):'')+(co.partenaire?' · chez '+co.partenaire:''),co.url)}${EVIN()}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.buyx');if(!b)return;e.stopPropagation();e.preventDefault();ouvrirLien(b.dataset.u)},true);
+function achatVide(){const L=(LIENS&&LIENS.couleurs)||{},c=L.cave||L.rouge;if(!c)return '';
+  return `<div class="achat" style="margin:18px 0 6px">${arow('Envie de remplir votre cave ?','Vins, champagnes et spiritueux livrés chez vous'+(c.partenaire?' · chez '+c.partenaire:''),c.url)}${EVIN()}</div>`}
+function lienVin(w){const L=LIENS||{};const r=(L.regions||{})[macro(w)],c=(L.couleurs||{})[w.couleur];return r||c||null}
+function mentionHTML(){return `<p class="evin">${esc((LIENS&&LIENS.mention)||'L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération.')}</p>`}
+function famDuPlat(dish){if(DIGESTIF.test(dish))return 'Digestif';const t=String(dish||'').toLowerCase();const want=KW.filter(([re])=>re.test(t)).map(k=>k[1]);const f=FAMS.find(([n,tags])=>tags.some(x=>want.includes(x)));return f?f[0]:null}
+function achatHTML(fams){const L=LIENS&&LIENS.familles;if(!L)return '';const F=fams.filter(f=>f.c<4&&L[f.n]&&L[f.n].url);if(!F.length)return '';
+  return `<div class="achat"><h3 style="font-size:22px">Où trouver ces vins</h3>${F.map(f=>`<div class="arow"><div><b>${esc(f.n)}</b><span>${esc('Idée : '+f.idee)}${L[f.n].partenaire?esc(' · chez '+L[f.n].partenaire):''}</span></div><button class="buy" data-u="${esc(L[f.n].url)}">Où l'acheter ?</button></div>`).join('')}<p class="evin">${esc(LIENS.mention||'L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération.')}</p></div>`}
+function valeurHTML(st){const P=st.filter(w=>prixOf(w));
+  if(!P.length)return `<div class="bsec"><h2>Valeur de la cave</h2><p class="summ">Indiquez le prix d'achat sur la fiche d'un vin (« Modifier les infos ») et la valeur de votre cave s'affichera ici.</p></div>`;
+  const val=ws=>ws.reduce((s,w)=>s+prixOf(w)*(+w.qty||0),0);
+  const rows=ORDER.map(k=>[COL[k].l==='Champagne'?'Champagnes':COL[k].l,val(P.filter(w=>w.couleur===k)),COL[k].g2]).filter(r=>r[1]),mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<div class="bsec"><h2>Valeur de la cave</h2><div class="money">${esc(euro(Math.round(val(P))))}</div><p>D'après les prix d'achat que vous avez indiqués${P.length<st.length?` (${plural(P.length,'vin')} sur ${st.length})`:''}.</p>
+  ${rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span class="tr"><i style="width:${(r[1]/mx*100).toFixed(0)}%;background:${r[2]}"></i></span><em>${esc(euro(Math.round(r[1])))}</em></div>`).join('')}</div>`}
 /* ---------- modifier une fiche ---------- */
 function editWine(id){const w=wines.find(x=>x.id===id);if(!w)return;
-  const F=[['nom','Nom du vin'],['cuvee','Cuvée'],['domaine','Domaine'],['appellation','Appellation'],['region','Région'],['cepages','Cépages'],['temperature','Température de service']];
+  const F=isSpi(w)?[['nom','Nom'],['domaine','Distillerie / maison'],['type_spi','Type (whisky, rhum, cognac…)'],['age','Âge (ex. 12 ans, XO, VSOP)'],['degre','Degré (%)'],['appellation','Appellation (ex. Scotch, Rhum agricole)'],['region','Région d\'origine'],['pays','Pays'],['temperature','Service'],['emplacement','Emplacement (ex. Bar, étagère du haut)'],['prix','Prix d\'achat par bouteille (€)']]:[['nom','Nom du vin'],['cuvee','Cuvée'],['domaine','Domaine'],['appellation','Appellation'],['region','Région'],['cepages','Cépages'],['temperature','Température de service'],['emplacement','Emplacement (ex. Casier 3, en haut)'],['prix','Prix d\'achat par bouteille (€)']];
   openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Modifier la fiche</h2>
-  <div class="form">${F.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(w[k]||'')}"${k==='region'?' list="reglist" placeholder="ex. Bourgogne"':''}></label>`).join('')}<datalist id="reglist">${REGIONS.map(r=>`<option value="${r}">`).join('')}</datalist>
+  <div class="form">${F.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(w[k]==null?'':String(w[k]).replace('.',k==='prix'?',':'.'))}"${k==='region'&&!isSpi(w)?' list="reglist" placeholder="ex. Bourgogne"':''}${k==='type_spi'?' list="spilist"':''}${k==='degre'?' inputmode="decimal"':''}${k==='emplacement'?' list="empllist"':''}${k==='prix'?' inputmode="decimal" placeholder="ex. 18,50"':''}></label>`).join('')}${emplList()}<datalist id="reglist">${REGIONS.map(r=>`<option value="${r}">`).join('')}</datalist><datalist id="spilist">${SPI.map(r=>`<option value="${r}">`).join('')}</datalist>
   <div class="two"><label>Année<input data-k="annee" inputmode="numeric" value="${esc(w.annee||'')}"></label>
-  <label>Couleur<select data-k="couleur">${ORDER.map(c=>`<option value="${c}" ${w.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
-  <div class="two"><label>À boire à partir de<input data-k="garde_de" inputmode="numeric" value="${esc(w.garde_de||'')}"></label>
-  <label>Jusqu'en<input data-k="garde_a" inputmode="numeric" value="${esc(w.garde_a||'')}"></label></div>
+  ${isSpi(w)?`<label>Catégorie<input value="Spiritueux" readonly style="opacity:.8"><input type="hidden" data-k="couleur" value="spiritueux"></label>`:`<label>Couleur<select data-k="couleur">${ORDER.map(c=>`<option value="${c}" ${w.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label>`}</div>
+ ${isSpi(w)?'':`<div class="two"><label>À boire à partir de<input data-k="garde_de" inputmode="numeric" value="${esc(w.garde_de||'')}"></label>
+  <label>Jusqu'en<input data-k="garde_a" inputmode="numeric" value="${esc(w.garde_a||'')}"></label></div>`}
   <label>Accords (un plat par ligne)<textarea data-k="accords" rows="5" style="border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:12px 14px;font-size:17px">${esc((w.accords||[]).join('\n'))}</textarea></label>
   <label>En bouche<textarea data-k="degustation" rows="3" style="border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:12px 14px;font-size:17px">${esc(w.degustation||'')}</textarea></label>
   <label>Remarque<input data-k="note" value="${esc(w.note||'')}"></label></div>
@@ -506,6 +647,8 @@ function editWine(id){const w=wines.find(x=>x.id===id);if(!w)return;
   $('#esave').onclick=async()=>{document.querySelectorAll('#sheet [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value.trim();
       if(k==='accords')v=v.split('\n').map(s=>s.trim()).filter(Boolean);
       else if(['annee','garde_de','garde_a'].includes(k))v=parseInt(v)||null;
+      else if(k==='degre')v=parseFloat(v.replace(',','.'))||null;
+      else if(k==='prix')v=parseFloat(v.replace(',','.').replace(/[^0-9.]/g,''))||null;
       w[k]=v});
     if(!w.nom&&!w.domaine){toast('Indiquez au moins le nom du vin');return}
     await dbPut(w);renderCave();toast('Fiche enregistrée');openWine(id)}}
@@ -552,7 +695,18 @@ const BGR_DATA='https://staticimgly.com/@imgly/background-removal-data/1.4.5/dis
 function warmCutout(){if(ls('mc2_warm'))return;fetch(BGR_DATA+'resources.json').then(r=>r.json()).then(async j=>{for(const k of ['/models/small','/onnxruntime-web/ort-wasm-simd.wasm'])for(const c of j[k].chunks)await fetch(BGR_DATA+c.hash);ls('mc2_warm','1')}).catch(()=>{})}
 const dataBlob=u=>fetch(u).then(r=>r.blob());
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
-async function cutout(src){await loadBGR();
+/* détourage par le téléphone : ML Kit (Android). En cas d'échec, on retombe sur le détourage web. */
+const SEG=()=>NATIF&&Capacitor.Plugins&&Capacitor.Plugins.Detour;
+let segPret=null;
+function preparerDetourage(){const S=SEG();if(!S||segPret)return segPret;segPret=S.preparer().then(r=>!!r.pret).catch(()=>false);return segPret}
+async function cutoutNatif(src){const S=SEG();if(!S)throw new Error('pas de détourage natif');
+  const r=await S.detourer({image:src.split(',')[1]});return await loadImg('data:image/png;base64,'+r.image)}
+/* dans l'app : jamais le détourage web (55 Mo, ≈ 1 min) ; si ML Kit n'est pas prêt, la photo est juste recadrée */
+async function cutout(src){if(SEG()){try{return await cutoutNatif(src)}catch(e){console.warn('détourage natif',e);segPret=null;
+    const pret=await preparerDetourage();
+    if(pret){try{return await cutoutNatif(src)}catch(e2){e=e2}}
+    toast(pret?'Détourage impossible sur cette photo ('+String(e&&e.message||e).slice(0,80)+')':'Le détourage se prépare sur votre téléphone (téléchargement Google). Réessayez dans quelques minutes.');return null}}
+  await loadBGR();
   const blob=await window.BGR.removeBackground(await dataBlob(src),{publicPath:BGR_DATA,model:'small',output:{format:'image/png'}});
   const u=URL.createObjectURL(blob);const im=await loadImg(u);URL.revokeObjectURL(u);return im}
 /* garde seulement le plus gros morceau (la bouteille), efface les taches */
@@ -582,31 +736,42 @@ async function handlePhoto(file){go('add');
   $('#addbox').innerHTML=`<div class="scan"><img src="${mid}" alt=""><div class="beam"></div><div class="msg">Je reconnais votre bouteille…</div></div>`;
   const cutP=cutout(mid).catch(e=>{console.warn('détourage',e);return null});
   let d={},err=null;
-  if(!S.key)err='La reconnaissance automatique n\'est pas encore activée (roue dentée sur « Ma cave »). Indiquez juste le nom.';
-  else{try{d=await claude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:big.split(',')[1]}},{type:'text',text:PROMPT_ID()}],1600);
+  if(!S.key&&!RELAIS)err='La reconnaissance automatique n\'est pas encore activée (roue dentée sur « Ma cave »). Indiquez juste le nom.';
+  else{try{d=S.key?await claude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:big.split(',')[1]}},{type:'text',text:PROMPT_ID()}],1600):(await relais('/v1/etiquette',{image:big.split(',')[1]})).vin||{};
       if(d.trouve===false){err=d.raison||'Je n\'arrive pas à lire l\'étiquette. Reprenez la photo de plus près, bien éclairée.';d={}}}
-    catch(e){console.error(e);err='Pas de connexion ou erreur de reconnaissance. Vous pouvez réessayer, ou indiquer le nom.';d={}}}
-  setMsg('Je détoure la bouteille…');
-  const im=await cutP;let cut=null;try{if(im)cut=finishCut(im,d.cadre)}catch(e){}
-  add.photo=cut||await cropBox(mid,d.cadre);
-  if(!err&&d.trouve&&!d.annee&&d.couleur!=='effervescent')err='Je n\'ai pas trouvé l\'année (souvent sur la collerette du col). Ajoutez-la si vous la voyez.';
+    catch(e){console.error(e);err=e.gentil||'Pas de connexion ou erreur de reconnaissance. Vous pouvez réessayer, ou indiquer le nom.';d={}}}
+  const jeton=add.jeton=uid();add.cutting=true;add.savedId=null;
+  add.photo=await cropBox(mid,d.cadre);
+  cutP.then(async im=>{let cut=null;try{if(im)cut=finishCut(im,d.cadre)}catch(e){}
+    if(add.jeton!==jeton)return;add.cutting=false;
+    const w=add.savedId&&wines.find(x=>x.id===add.savedId);
+    if(cut){add.photo=cut;if(w&&w.photo_tmp)w.photo=cut}
+    if(w&&w.photo_tmp){delete w.photo_tmp;await dbPut(w);renderCave()}
+    majPhotoAjout(!!cut)});
+  {const an=parseInt(String(d.annee||'').match(/\b(1[89]\d\d|20\d\d)\b/)?.[1]);d.annee=an&&an<=Y+1?an:null}
+  if(d.trouve&&estSpi(d)){d.couleur='spiritueux';d.type_spi=guessSpi(d);d.garde_de=d.garde_a=null}
+  if(!err&&d.trouve&&!d.annee&&!['effervescent','spiritueux'].includes(d.couleur))err='Je n\'ai pas trouvé l\'année (souvent sur la collerette du col). Ajoutez-la si vous la voyez.';
   showFound(d,err,!!err&&!!(d.nom||d.domaine))}
-function PROMPT_ID(){return `Tu es un sommelier expert. Cette photo montre une bouteille de vin entière. Lis TOUTES les étiquettes visibles : étiquette principale, collerette sur le col (souvent le millésime), capsule, contre-étiquette. Identifie précisément le vin. Réponds UNIQUEMENT par un objet JSON valide, sans aucun texte autour :
-{"trouve":true,"nom":"nom de la cuvée ou du château","domaine":"producteur / domaine / maison","appellation":"AOC ou dénomination","region":"UNE valeur parmi : ${REGIONS.join(', ')}","pays":"France","annee":2018,"couleur":"rouge|blanc|rose|effervescent|liquoreux","cepages":"cépages principaux","garde_de":2024,"garde_a":2032,"temperature":"16–17 °C","degustation":"2 phrases simples et gourmandes, sans jargon","accords":["5 plats précis et courants en France"],"tags":["3 à 7 parmi : ${TAGS.join(', ')}"],"cadre":{"x":0.31,"y":0.05,"w":0.38,"h":0.9}}
-Règles : "annee" = nombre, ou null si tu ne la lis pas vraiment (ne l'invente pas). "garde_de"/"garde_a" = fenêtre de dégustation idéale estimée. "cadre" = rectangle qui entoure toute la bouteille, du bouchon au fond, en fractions de la largeur/hauteur de l'image (0 à 1). Si ce n'est pas une bouteille de vin ou si c'est illisible : {"trouve":false,"raison":"phrase courte et gentille expliquant quoi faire"}.`}
+function PROMPT_ID(){return `Tu es un sommelier et caviste expert. Cette photo montre une bouteille entière de vin, de champagne ou de spiritueux. Lis TOUTES les étiquettes visibles : étiquette principale, collerette sur le col (souvent le millésime), capsule, contre-étiquette. Identifie précisément le vin. Réponds UNIQUEMENT par un objet JSON valide, sans aucun texte autour :
+{"trouve":true,"nom":"nom de la cuvée ou du château","domaine":"producteur / domaine / maison","appellation":"AOC ou dénomination","region":"UNE valeur parmi : ${REGIONS.join(', ')}","pays":"France","annee":2018,"couleur":"rouge|blanc|rose|effervescent|liquoreux|spiritueux","type_spi":"si spiritueux : UNE valeur parmi ${SPI.join(', ')}","age":"si spiritueux : âge ou mention (12 ans, XO, VSOP, Hors d'âge…), sinon vide","degre":40,"cepages":"cépages principaux","garde_de":2024,"garde_a":2032,"temperature":"16–17 °C","degustation":"2 phrases simples et gourmandes, sans jargon","accords":["5 plats précis et courants en France"],"tags":["3 à 7 parmi : ${TAGS.join(', ')}"],"cadre":{"x":0.31,"y":0.05,"w":0.38,"h":0.9}}
+Règles : "annee" = nombre, ou null si tu ne la lis pas vraiment (ne l'invente pas). "garde_de"/"garde_a" = fenêtre de dégustation idéale estimée. "cadre" = rectangle qui entoure toute la bouteille, du bouchon au fond, en fractions de la largeur/hauteur de l'image (0 à 1). Pour un spiritueux : "domaine" = distillerie ou maison, "nom" = nom du produit, "region"/"pays" = origine, "annee" seulement si un millésime est écrit, "garde_de"/"garde_a" = null, "accords" = moments ou mets (digestif, café, chocolat noir…), "tags" peut être vide. Si ce n'est ni un vin ni un spiritueux, ou si c'est illisible : {"trouve":false,"raison":"phrase courte et gentille expliquant quoi faire"}.`}
+function majPhotoAjout(ok){const i=$('#fimg'),b=$('#fcut');if(i&&ok)i.src=add.photo;if(b)b.remove()}
 function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom||d.domaine);
   const dup=has&&wines.find(w=>same(w,d));
-  $('#addbox').innerHTML=`${add.photo?`<div class="dhero" style="margin:0 -18px 14px;height:280px;--glow:${(COL[d.couleur]||COL.rouge).glow}"><img src="${add.photo}" alt="" style="height:250px"></div>`:''}
+  $('#addbox').innerHTML=`${add.photo?`<div class="dhero" style="margin:0 -18px 14px;height:280px;--glow:${(COL[d.couleur]||COL.rouge).glow}"><img id="fimg" src="${add.photo}" alt="" style="height:250px">${add.cutting?'<div id="fcut" class="fcut">Détourage en cours… vérifiez les infos en attendant</div>':''}</div>`:''}
   ${err?`<div class="err">${esc(err)}</div>`:''}
   <div class="found">${has?`<div class="ok">✓ Bouteille reconnue</div><h2>${esc(d.nom||d.domaine)}</h2><div class="meta">${esc([d.nom&&d.domaine!==d.nom?d.domaine:null,d.appellation,d.annee].filter(Boolean).join(' · '))}</div>`:''}
     <div class="form" id="ff" style="${has&&!open?'display:none':''}">
       <label>Nom du vin<input id="f_nom" value="${esc(d.nom)}" placeholder="ex. Château Talbot"></label>
       <label>Domaine<input id="f_dom" value="${esc(d.domaine)}"></label>
-      <div class="two"><label>Année<input id="f_an" inputmode="numeric" value="${esc(d.annee||'')}"></label>
-      <label>Couleur<select id="f_col">${ORDER.map(c=>`<option value="${c}" ${d.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
+      <div class="two"><label>Année<input id="f_an" inputmode="numeric" value="${esc(d.annee||'')}"${!d.annee&&has&&d.couleur!=='spiritueux'&&d.couleur!=='effervescent'?' placeholder="À compléter" style="border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,178,122,.35)"':''}></label>
+      ${d.couleur==='spiritueux'?`<label>Catégorie<input value="Spiritueux" readonly style="opacity:.8"><select id="f_col" style="display:none"><option value="spiritueux" selected>Spiritueux</option></select></label>`:`<label>Couleur<select id="f_col">${ORDER.map(c=>`<option value="${c}" ${d.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label>`}</div>
+      <div id="f_spi" style="${d.couleur==='spiritueux'?'':'display:none'}"><label>Type<select id="f_type">${SPI.map(t=>`<option ${guessSpi(d)===t?'selected':''}>${t}</option>`).join('')}</select></label>
+      <div class="two"><label>Âge<input id="f_age" value="${esc(d.age||'')}" placeholder="ex. 12 ans, XO"></label><label>Degré (%)<input id="f_deg" inputmode="decimal" value="${esc(d.degre||'')}" placeholder="ex. 40"></label></div></div>
       <label>Appellation<input id="f_app" value="${esc(d.appellation)}"></label>
-      <label>Région<select id="f_reg"><option value="">Je ne sais pas (devinée d'après le nom)</option>${REGIONS.map(r=>`<option ${guessRegion(d)===r?'selected':''}>${r}</option>`).join('')}</select></label>
+      <label id="f_regw" style="${d.couleur==='spiritueux'?'display:none':''}">Région<select id="f_reg"><option value="">Je ne sais pas (devinée d'après le nom)</option>${REGIONS.map(r=>`<option ${guessRegion(d)===r?'selected':''}>${r}</option>`).join('')}</select></label>
     </div>
+    <div class="form" style="margin-top:6px"><label>Emplacement (facultatif)<input id="f_empl" list="empllist" placeholder="ex. Casier 3, en haut"></label><label>Prix d'achat par bouteille (facultatif)<input id="f_prix" inputmode="decimal" placeholder="ex. 18,50"></label>${emplList()}</div>
     ${has&&!open?`<button class="link" id="edit" style="padding:0">Corriger les infos</button>`:''}
     ${dup?`<p class="sub" style="margin:10px 0 0">Vous avez déjà ce vin (${dup.qty} bout.) : je les ajoute au même endroit.</p>`:''}
     <div class="step"><span class="l">Combien de<br>bouteilles ?</span><div class="stepper"><button data-a="-1" aria-label="Une de moins">−</button><output id="aq">${add.qty}</output><button data-a="1" aria-label="Une de plus">+</button></div></div>
@@ -615,19 +780,22 @@ function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom|
   </div>`;
   document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{add.qty=Math.max(1,add.qty+ +b.dataset.a);$('#aq').textContent=add.qty;vibrate()});
   const e=$('#edit');if(e)e.onclick=()=>{$('#ff').style.display='';e.remove()};
+  $('#f_col').onchange=()=>{const sp=$('#f_col').value==='spiritueux';$('#f_spi').style.display=sp?'':'none';$('#f_regw').style.display=sp?'none':''};
   $('#again').onclick=()=>$('#cam').click();$('#save').onclick=saveNew}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const same=(a,b)=>norm(a.nom)===norm(b.nom)&&norm(a.domaine)===norm(b.domaine)&&String(a.annee||'')===String(b.annee||'');
 async function saveNew(){const d=Object.assign({},add.data);
   const v=id=>{const el=$('#'+id);return el?el.value.trim():''};
-  if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app');d.region=v('f_reg')||d.region}
-  if(!REGIONS.includes(d.region)){const g=guessRegion(d);if(g)d.region=g}
+  if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app');if(d.couleur==='spiritueux'){d.type_spi=v('f_type');d.age=v('f_age');d.degre=parseFloat(v('f_deg').replace(',','.'))||null}else d.region=v('f_reg')||d.region}
+  if(d.couleur==='spiritueux'){d.type_spi=guessSpi(d);d.garde_de=d.garde_a=null}
+  if(d.couleur!=='spiritueux'&&!REGIONS.includes(d.region)){const g=guessRegion(d);if(g)d.region=g}
   if(!d.nom&&!d.domaine){toast('Indiquez au moins le nom du vin');return}
   if(!COL[d.couleur])d.couleur='rouge';
+  const empl=v('f_empl'),prix=parseFloat(v('f_prix').replace(',','.').replace(/[^0-9.]/g,''))||null;
   const dup=wines.find(w=>same(w,d));
-  if(dup){dup.qty=(+dup.qty||0)+add.qty;if(add.photo&&!isReal(dup))dup.photo=add.photo;await dbPut(dup)}
-  else{const w={id:uid(),nom:d.nom||'',domaine:d.domaine||'',appellation:d.appellation||'',region:d.region||'',pays:d.pays||'',annee:d.annee||null,couleur:d.couleur,cepages:d.cepages||'',garde_de:d.garde_de||null,garde_a:d.garde_a||null,temperature:d.temperature||'',degustation:d.degustation||'',accords:d.accords||[],tags:(d.tags||[]).filter(t=>TAGS.includes(t)),qty:add.qty,photo:add.photo||null,added:Date.now()};wines.push(w);await dbPut(w)}
-  vibrate();toast(`${add.qty} bouteille${add.qty>1?'s':''} ajoutée${add.qty>1?'s':''} à la cave`);filter='tout';go('cave')}
+  if(dup){dup.qty=(+dup.qty||0)+add.qty;if(add.photo&&!isReal(dup)){dup.photo=add.photo;if(add.cutting)dup.photo_tmp=1}add.savedId=dup.id;if(empl)dup.emplacement=empl;if(prix)dup.prix=prix;await dbPut(dup)}
+  else{const w={id:uid(),nom:d.nom||'',domaine:d.domaine||'',appellation:d.appellation||'',region:d.region||'',pays:d.pays||'',annee:d.annee||null,couleur:d.couleur,cepages:d.cepages||'',garde_de:d.garde_de||null,garde_a:d.garde_a||null,temperature:d.temperature||'',degustation:d.degustation||'',accords:d.accords||[],tags:(d.tags||[]).filter(t=>TAGS.includes(t)),qty:add.qty,photo:add.photo||null,emplacement:empl,prix,added:Date.now()};if(d.couleur==='spiritueux')Object.assign(w,{type_spi:d.type_spi,age:d.age||'',degre:d.degre||null,niveau:'pleine'});if(add.cutting)w.photo_tmp=1;add.savedId=w.id;wines.push(w);await dbPut(w)}
+  vibrate();toast(`${add.qty} bouteille${add.qty>1?'s':''} ajoutée${add.qty>1?'s':''} à la cave${add.cutting?' — la photo se finalise':''}`);filter='tout';go('cave')}
 
 /* ---------- LE REPAS ---------- */
 function renderDishes(){$('#dishes').innerHTML=(PLATS.length?PLATS.map(p=>p.court):DISHES_DEFAULT).map(d=>`<button class="dish">${esc(d)}</button>`).join('')}
@@ -636,62 +804,75 @@ $('#dishes').addEventListener('click',e=>{const b=e.target.closest('.dish');if(b
 function curated(p){const box=$('#picks');const pick=p.choix.map(id=>wines.find(w=>w.id===id&&(+w.qty||0)>0)).filter(Boolean).slice(0,3);
   if(pick.length<3){const more=localPairing(p.plat,wines.filter(w=>(+w.qty||0)>0&&!pick.includes(w))).choix.map(c=>wines.find(w=>w.id===c.id));pick.push(...more.slice(0,3-pick.length))}
   const why=(w,i)=>{const ap=apogee(w);const acc=(w.accords||[])[0];return (i===0?'Le premier choix de votre cave pour ce plat.':'Une très belle alternative.')+(ap&&ap.c==='good'?' À son apogée.':ap&&ap.c==='late'?' À boire vite.':'')+(acc?` Idéal aussi avec : ${acc.toLowerCase()}.`:'')};
-  box.innerHTML=(p.conseil?`<p class="tip">${esc(p.conseil)}</p>`:'')+pick.map((w,i)=>`<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(why(w,i))}</span></span></button>`).join('');
-  box.querySelectorAll('.pick').forEach(x=>x.onclick=()=>openWine(x.dataset.id));setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  box.innerHTML=(p.conseil?`<p class="tip">${esc(p.conseil)}</p>`:'')+pick.map((w,i)=>`<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(why(w,i))}</span></span></button>`).join('')+envies();
+  box.querySelectorAll('.pick').forEach(x=>x.onclick=()=>openWine(x.dataset.id));wireEnvies(p.plat);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 
 
 /* ---------- À BOIRE ---------- */
-function etat(w){const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return 'none';if(Y>b)return 'late';if(b-Y<=1)return 'soon';if(Y>=a)return 'good';return 'wait'}
+function etat(w){if(isSpi(w))return 'none';const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return 'none';if(Y>b)return 'late';if(b-Y<=1)return 'soon';if(Y>=a)return 'good';return 'wait'}
 const ETATS=[{k:'late',t:'À ouvrir sans tarder',p:'Leur meilleure période est passée : ne les oubliez pas.',tile:'sans tarder'},{k:'soon',t:'À boire d’ici fin '+(Y+1),p:'Elles sont à leur sommet, mais plus pour longtemps.',tile:'à boire bientôt'},{k:'good',t:'À leur meilleur',p:'Le bon moment pour les déguster, sans urgence.',tile:'à leur meilleur'},{k:'wait',t:'À garder',p:'Encore un peu de patience.',tile:'à garder'},{k:'none',t:'Sans date de garde',p:'Touchez un vin puis « Modifier » pour indiquer quand le boire.',tile:''}];
 function timeline(w){const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return '';const lo=Math.min(a,Y)-1,hi=Math.max(b,Y)+1,sp=hi-lo,pc=x=>((x-lo)/sp*100).toFixed(1);
   return `<span class="tl"><i style="left:${pc(a)}%;width:${(pc(b+1)-pc(a)).toFixed(1)}%"></i><u style="left:calc(${pc(Y+.5)}% - 1px)"></u></span><span class="tlx"><span>${a}</span><span>aujourd’hui</span><span>${b}</span></span>`}
-function renderBoire(){const st=wines.filter(w=>(+w.qty||0)>0);const by={};ETATS.forEach(e=>by[e.k]=st.filter(w=>etat(w)===e.k).sort((x,y)=>(+x.garde_a||9999)-(+y.garde_a||9999)));
+function renderBoire(){const st=wines.filter(w=>(+w.qty||0)>0&&!isSpi(w));const by={};ETATS.forEach(e=>by[e.k]=st.filter(w=>etat(w)===e.k).sort((x,y)=>(+x.garde_a||9999)-(+y.garde_a||9999)));
   $('#btiles').innerHTML=st.length?ETATS.filter(e=>e.k!=='none').map(e=>`<button class="tile ${e.k}${by[e.k].length?'':' zero'}" data-g="${e.k}"><b>${cnt(by[e.k])}</b><span>${cnt(by[e.k])>1?'bouteilles':'bouteille'} ${e.tile}</span></button>`).join(''):'';
+  const pret=k=>cnt(st.filter(w=>w.couleur===k&&['late','soon','good'].includes(etat(w))));
+  const manque=st.length&&LIENS&&LIENS.couleurs?['rouge','blanc','effervescent'].filter(k=>!pret(k)&&LIENS.couleurs[k]):[];
+  $('#bmanque').innerHTML=manque.length?`<div class="achat">${manque.map(k=>`<div class="arow"><div><b>Aucun ${esc(COUL_L[k].replace(/s$/,''))} prêt à boire</b><span>${esc('Votre cave n\'a pas de '+COUL_L[k]+' à leur bonne période en ce moment'+(LIENS.couleurs[k].partenaire?' · chez '+LIENS.couleurs[k].partenaire:''))}</span></div><button class="buy" data-u="${esc(LIENS.couleurs[k].url)}">Où l'acheter ?</button></div>`).join('')}${mentionHTML()}</div>`:'';
+  $('#bmanque').querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));
   $('#blist').innerHTML=st.length?ETATS.filter(e=>by[e.k].length).map(e=>`<section class="grp ${e.k}" id="g-${e.k}"><h2>${e.t}</h2><p>${e.p}</p>${by[e.k].map(w=>`<button class="brow ${e.k}" data-id="${w.id}"><span class="th">${visual(w)}</span><span><span class="n">${esc(title(w))}</span><span class="s">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${timeline(w)}</span><span class="q">${+w.qty||0}<small>bout.</small></span></button>`).join('')}</section>`).join(''):'<p class="summ">Votre cave est vide pour le moment. Ajoutez une bouteille avec le bouton du milieu.</p>';
   document.querySelectorAll('#v-boire .brow').forEach(b=>b.onclick=()=>openWine(b.dataset.id));
   document.querySelectorAll('#btiles .tile').forEach(t=>t.onclick=()=>{const g=$('#g-'+t.dataset.g);if(g)g.scrollIntoView({behavior:'smooth',block:'start'})})}
 
 /* ---------- BILAN ---------- */
-const FAMS=[['Viande rouge',['boeuf','agneau'],'Côte de bœuf','un rouge charpenté (Bordeaux, Rhône nord, Madiran)'],['Gibier',['gibier'],'Gibier','un rouge puissant et mûr (Pomerol, Côte-Rôtie, vieux Bourgogne)'],['Volaille',['volaille'],'Poulet rôti','un blanc de Bourgogne ou un rouge léger'],['Porc & charcuterie',['porc','charcuterie'],'Charcuterie','un Beaujolais ou un rouge de Loire'],['Poisson',['poisson'],'Poisson grillé','un blanc sec (Chablis, Sancerre, Pouilly-Fumé)'],['Fruits de mer',['fruits_de_mer','crustaces'],'Fruits de mer','un blanc vif (Muscadet, Picpoul, Chablis)'],['Fromages',['fromage_pate_dure','fromage_chevre','fromage_bleu'],'Plateau de fromages','un Sancerre pour le chèvre, un vin jaune pour le comté'],['Foie gras',['foie_gras'],'Foie gras','un liquoreux (Sauternes, Jurançon, Monbazillac)'],['Desserts',['dessert_chocolat','dessert_fruits'],'Dessert au chocolat','un Banyuls pour le chocolat, un champagne demi-sec pour les fruits'],['Apéritif',['aperitif'],'Apéritif','un champagne ou un crémant'],['Cuisine épicée',['cuisine_epicee'],'Curry','un Gewurztraminer ou un rosé de caractère'],['Barbecue',['barbecue'],'Barbecue','un rouge fruité du Sud (Languedoc, Rhône)'],['Pâtes & pizza',['pates_pizza'],'Pâtes','un rouge italien ou un rouge souple'],['Légumes & champignons',['legumes','champignons'],'Risotto aux champignons','un Bourgogne rouge ou un blanc rond']];
+const FAMS=[['Digestif',['__spi'],'Digestif','un cognac, un armagnac, un vieux rhum ou un whisky'],['Viande rouge',['boeuf','agneau'],'Côte de bœuf','un rouge charpenté (Bordeaux, Rhône nord, Madiran)'],['Gibier',['gibier'],'Gibier','un rouge puissant et mûr (Pomerol, Côte-Rôtie, vieux Bourgogne)'],['Volaille',['volaille'],'Poulet rôti','un blanc de Bourgogne ou un rouge léger'],['Porc & charcuterie',['porc','charcuterie'],'Charcuterie','un Beaujolais ou un rouge de Loire'],['Poisson',['poisson'],'Poisson grillé','un blanc sec (Chablis, Sancerre, Pouilly-Fumé)'],['Fruits de mer',['fruits_de_mer','crustaces'],'Fruits de mer','un blanc vif (Muscadet, Picpoul, Chablis)'],['Fromages',['fromage_pate_dure','fromage_chevre','fromage_bleu'],'Plateau de fromages','un Sancerre pour le chèvre, un vin jaune pour le comté'],['Foie gras',['foie_gras'],'Foie gras','un liquoreux (Sauternes, Jurançon, Monbazillac)'],['Desserts',['dessert_chocolat','dessert_fruits'],'Dessert au chocolat','un Banyuls pour le chocolat, un champagne demi-sec pour les fruits'],['Apéritif',['aperitif'],'Apéritif','un champagne ou un crémant'],['Cuisine épicée',['cuisine_epicee'],'Curry','un Gewurztraminer ou un rosé de caractère'],['Barbecue',['barbecue'],'Barbecue','un rouge fruité du Sud (Languedoc, Rhône)'],['Pâtes & pizza',['pates_pizza'],'Pâtes','un rouge italien ou un rouge souple'],['Légumes & champignons',['legumes','champignons'],'Risotto aux champignons','un Bourgogne rouge ou un blanc rond']];
 function bars(rows,col){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span class="tr"><i style="width:${(r[1]/mx*100).toFixed(0)}%;background:${r[2]||col}"></i></span><em>${r[1]}</em></div>`).join('')}
 function renderBilan(){const st=wines.filter(w=>(+w.qty||0)>0),box=$('#bilan');
-  if(!st.length){box.innerHTML='<p class="summ">Votre cave est vide pour le moment. Ajoutez une bouteille avec le bouton du milieu.</p>';return}
-  const byCol=ORDER.map(k=>[COL[k].l==='Bulles'?'Champagnes':COL[k].l,cnt(st.filter(w=>w.couleur===k)),COL[k].g2]).filter(r=>r[1]);
+  if(!st.length){box.innerHTML='<p class="summ">Votre cave est vide pour le moment. Ajoutez une bouteille avec le bouton du milieu.</p>'+histHTML();box.querySelectorAll('.hist').forEach(b=>b.onclick=()=>openBue(b.dataset.b));return}
+  const byCol=ORDER.map(k=>[COL[k].l==='Champagne'?'Champagnes':COL[k].l,cnt(st.filter(w=>w.couleur===k)),COL[k].g2]).filter(r=>r[1]);
   const rg={};st.forEach(w=>{const m=macro(w);rg[m]=(rg[m]||0)+(+w.qty||0)});const byReg=Object.entries(rg).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const AG=[['Moins de 3 ans',a=>a<3],['3 à 7 ans',a=>a>=3&&a<=7],['8 à 15 ans',a=>a>=8&&a<=15],['Plus de 15 ans',a=>a>15]];
   const byAge=AG.map(([l,f])=>[l,cnt(st.filter(w=>w.annee&&f(Y-w.annee))),'#d4b27a']);const nv=cnt(st.filter(w=>!w.annee));if(nv)byAge.push(['Sans millésime',nv,'#8a7a6e']);
-  const fam=FAMS.map(([n,tags,dish,idee])=>({n,dish,idee,c:cnt(st.filter(w=>(w.tags||[]).some(t=>tags.includes(t))))}));
+  const fam=FAMS.map(([n,tags,dish,idee])=>({n,dish,idee,c:n==='Digestif'?cnt(st.filter(isSpi)):cnt(st.filter(w=>(w.tags||[]).some(t=>tags.includes(t))))}));const LF=(LIENS&&LIENS.familles)||{};
   const ko=fam.filter(f=>!f.c),low=fam.filter(f=>f.c>0&&f.c<4);
   let sum=`Votre cave couvre <b>${fam.length-ko.length} familles de plats sur ${fam.length}</b>.`;
   if(ko.length)sum+=` Il vous manque des vins pour : <b>${ko.map(f=>f.n.toLowerCase()).join(', ')}</b>.`;else sum+=' Bravo, rien ne manque !';
   if(low.length)sum+=` Un peu juste pour : ${low.map(f=>f.n.toLowerCase()).join(', ')}.`;
-  box.innerHTML=`<div class="bsec"><h2>Ce qui manque</h2><p>Pour chaque famille de plats, le nombre de bouteilles qui vont bien avec.</p><div class="summ">${sum}</div><div class="fams" style="margin-top:12px">${fam.sort((a,b)=>a.c-b.c).map(f=>`<button class="fam ${f.c?(f.c<4?'low':'ok'):'ko'}" data-d="${esc(f.dish)}" data-c="${f.c}"><b>${esc(f.n)}</b><span class="c">${f.c}</span><span class="t">${f.c?(f.c<4?'Un peu juste':plural(f.c,'bouteille')):'Il en manque'}</span>${f.c<4?`<span class="i">Idée : ${esc(f.idee)}</span>`:''}</button>`).join('')}</div></div>
-  <div class="bsec"><h2>Par couleur</h2>${bars(byCol)}</div>
+  box.innerHTML=`<div class="bsec"><h2>Ce qui manque</h2><p>Pour chaque famille de plats, le nombre de bouteilles qui vont bien avec.</p><div class="summ">${sum}</div><div class="fams" style="margin-top:12px">${fam.sort((a,b)=>a.c-b.c).map(f=>`<button class="fam ${f.c?(f.c<4?'low':'ok'):'ko'}" data-d="${esc(f.dish)}" data-c="${f.c}"><b>${esc(f.n)}</b><span class="c">${f.c}</span><span class="t">${f.c?(f.c<4?'Un peu juste':plural(f.c,'bouteille')):'Il en manque'}</span>${f.c<4?`<span class="i">Idée : ${esc(f.idee)}</span>`:''}${f.c<4&&LF[f.n]&&LF[f.n].url?`<span class="buyx fbuy" role="button" data-u="${esc(LF[f.n].url)}">Où l'acheter ?</span>`:''}</button>`).join('')}</div>${fam.some(f=>f.c<4&&LF[f.n])?EVIN():''}</div>
+  ${valeurHTML(st)}<div class="bsec"><h2>Par couleur</h2>${bars(byCol)}</div>
   <div class="bsec"><h2>Par région</h2>${bars(byReg.map(r=>[r[0],r[1],'#b8935a']))}</div>
-  <div class="bsec"><h2>Par âge</h2>${bars(byAge)}</div>`;
+  <div class="bsec"><h2>Par âge</h2>${bars(byAge)}</div>${histHTML()}`;
+  box.querySelectorAll('.hist').forEach(b=>b.onclick=()=>openBue(b.dataset.b));
+  box.querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));
   box.querySelectorAll('.fam').forEach(b=>b.onclick=()=>{if(+b.dataset.c){go('food');$('#dish').value=b.dataset.d;suggest(b.dataset.d)}})}
 $('#foodform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dish').value.trim();if(v){$('#dish').blur();suggest(v)}});
-async function suggest(dish){const box=$('#picks');const stock=wines.filter(w=>(+w.qty||0)>0);
+const ENVIE={rouge:'rouge',blanc:'blanc',rose:'rosé',effervescent:'effervescent',liquoreux:'liquoreux',spiritueux:'spiritueux'},ENVIE_L={rouge:'Plutôt un rouge',blanc:'Plutôt un blanc',rose:'Plutôt un rosé',effervescent:'Plutôt des bulles',liquoreux:'Plutôt un liquoreux',spiritueux:'Plutôt un spiritueux'};
+const DIGESTIF=/digestif|caf[ée]|cigare|apr[èe]s le repas|fin de repas/i;
+function envies(cur){const dispo=Object.keys(ENVIE_L).filter(k=>k!==cur&&wines.some(w=>(+w.qty||0)>0&&w.couleur===k));if(!dispo.length&&!cur)return '';
+  return `<div class="envies" style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px"><p style="width:100%;margin:0 0 2px;color:var(--gold2);font-size:17px">Envie d'autre chose avec ce plat ?</p>${dispo.map(k=>`<button class="dish" data-c="${k}">${ENVIE_L[k]}</button>`).join('')}${cur?'<button class="dish" data-c="">Tous mes vins</button>':''}</div>`}
+function wireEnvies(dish){document.querySelectorAll('#picks .envies .dish').forEach(b=>b.onclick=()=>suggest(dish,b.dataset.c||undefined))}
+async function suggest(dish,coul){const box=$('#picks');const stock=wines.filter(w=>(+w.qty||0)>0&&(coul?w.couleur===coul:(!isSpi(w)||DIGESTIF.test(dish))));
   if(!stock.length){box.innerHTML='<div class="empty">Ajoutez d\'abord quelques bouteilles à votre cave.</div>';return}
   box.innerHTML='<div class="load"><span class="spin"></span>Je descends à la cave…</div>';
   let res=null;
   if(S.key){try{const list=stock.map(w=>({id:w.id,vin:title(w),domaine:w.domaine,appellation:w.appellation,annee:w.annee,couleur:w.couleur,cepages:w.cepages,boire:w.garde_de&&w.garde_a?`${w.garde_de}-${w.garde_a}`:'',accords:w.accords}));
-    const d=await claude([{type:'text',text:`Tu es le sommelier personnel d'un amateur de vin. Plat prévu : « ${dish} ». Nous sommes en ${Y}.
+    const d=await claude([{type:'text',text:`Tu es le sommelier personnel d'un amateur de vin. Plat prévu : « ${dish} ».${coul?` Il a envie d'un vin ${ENVIE[coul]} avec ce plat : respecte ce choix, sans le discuter.`:''} Nous sommes en ${Y}.
 Voici SA cave (JSON) : ${JSON.stringify(list)}
 Choisis les 3 meilleures bouteilles de CETTE liste uniquement pour ce plat, de la meilleure à la moins bonne, en tenant compte de l'accord et de la fenêtre de dégustation. S'il y a moins de 3 vins, donne-les tous.
 Réponds UNIQUEMENT en JSON : {"choix":[{"id":"…","pourquoi":"une phrase simple et chaleureuse"}],"conseil":"une astuce de service très courte (température, carafe…)"}`}],900);
     res={choix:(d.choix||[]).filter(c=>stock.find(w=>w.id===c.id)).slice(0,3),conseil:d.conseil}}catch(e){console.error(e)}}
+  else if(RELAIS&&ls('mc2_premium')==='1'){try{const list=stock.map(w=>({id:w.id,vin:title(w),domaine:w.domaine,appellation:w.appellation,annee:w.annee,couleur:w.couleur,cepages:w.cepages,boire:w.garde_de&&w.garde_a?`${w.garde_de}-${w.garde_a}`:'',accords:w.accords}));
+    const d=await relais('/v1/repas',{plat:dish,cave:list,envie:coul||''});res={choix:(d.choix||[]).filter(c=>stock.find(w=>w.id===c.id)).slice(0,3),conseil:d.conseil}}catch(e){console.error(e)}}
   if(!res||!res.choix.length)res=localPairing(dish,stock);
-  box.innerHTML=(res.conseil?`<p class="tip">${esc(res.conseil)}</p>`:'')+res.choix.map((c,i)=>{const w=stock.find(x=>x.id===c.id);return `<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(c.pourquoi)}</span></span></button>`}).join('');
-  box.querySelectorAll('.pick').forEach(p=>p.onclick=()=>openWine(p.dataset.id));setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  box.innerHTML=(res.conseil?`<p class="tip">${esc(res.conseil)}</p>`:'')+res.choix.map((c,i)=>{const w=stock.find(x=>x.id===c.id);return `<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(c.pourquoi)}</span></span></button>`}).join('')+((res.faible&&!coul)?(()=>{const f=famDuPlat(dish),L=LIENS&&LIENS.familles;if(!f||!L||!L[f])return '';return `<div class="achat" style="margin-top:20px"><div class="arow"><div><b>Rien d'idéal dans votre cave pour ce plat</b><span>${esc('Famille : '+f.toLowerCase()+(L[f].partenaire?' · chez '+L[f].partenaire:''))}</span></div><button class="buy" data-u="${esc(L[f].url)}">Où l'acheter ?</button></div>${mentionHTML()}</div>`})():'')+envies(coul);
+  box.querySelectorAll('.pick').forEach(p=>p.onclick=()=>openWine(p.dataset.id));box.querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));wireEnvies(dish);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 function localPairing(dish,stock){const t=dish.toLowerCase();const want=KW.filter(([re])=>re.test(t)).map(k=>k[1]);const words=t.split(/[^a-zàâçéèêëîïôûùüÿœ]+/).filter(x=>x.length>3);
   const sc=stock.map(w=>{let s=0,why='';const hit=(w.tags||[]).filter(x=>want.includes(x));s+=hit.length*10;
     const acc=(w.accords||[]).find(a=>words.some(x=>a.toLowerCase().includes(x)));if(acc){s+=6;why=`Accord parfait : ${acc.toLowerCase()}.`}
     const ap=apogee(w);if(ap)s+=ap.c==='good'?3:ap.c==='wait'?-4:-1;
-    if(!hit.length&&!acc){if(/agneau|boeuf|bœuf|gibier|canard|côte/.test(t)&&w.couleur==='rouge')s+=4;if(/poisson|mer|huître|crevette/.test(t)&&w.couleur==='blanc')s+=4;if(/dessert|chocolat|gâteau|foie gras/.test(t)&&w.couleur==='liquoreux')s+=4;if(/apéro|apéritif/.test(t)&&w.couleur==='effervescent')s+=4}
+    if(!hit.length&&!acc){if(/agneau|boeuf|bœuf|gibier|canard|côte/.test(t)&&w.couleur==='rouge')s+=4;if(/poisson|mer|huître|crevette/.test(t)&&w.couleur==='blanc')s+=4;if(/dessert|chocolat|gâteau|foie gras/.test(t)&&w.couleur==='liquoreux')s+=4;if(/apéro|apéritif/.test(t)&&w.couleur==='effervescent')s+=4;if(DIGESTIF.test(t)&&isSpi(w))s+=12}
     if(!why)why=hit.length?`Un ${C(w).l.toLowerCase()} ${w.appellation||''} qui se marie très bien avec ce plat.`.replace(/\s+/g,' '):`Une belle option de votre cave${ap&&ap.c==='good'?', à son apogée':''}.`;
     return{id:w.id,s,pourquoi:why}}).sort((a,b)=>b.s-a.s);
-  return{choix:sc.slice(0,3),conseil:''}}
+  return{choix:sc.slice(0,3),conseil:'',faible:!sc.length||sc[0].s<10}}
 
 /* ---------- IA : Gemini (clé gratuite « AIza… ») ou Claude (« sk-ant-… ») ---------- */
 const GEMINI_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.5-flash-lite'];
@@ -714,26 +895,45 @@ async function gemini(content){
 /* ---------- RÉGLAGES ---------- */
 $('#gear').onclick=()=>{openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Réglages</h2>
   <div class="card"><b>Reconnaissance des bouteilles</b><p>Collez la clé reçue par message (une seule fois). Elle reste sur ce téléphone.</p><button class="big" id="kpaste">Coller la clé</button><input id="k" type="password" placeholder="ou tapez-la ici" value="${esc(S.key)}" autocomplete="off" style="margin-top:10px"><button class="ghost" id="ksave">Enregistrer</button><p id="kstate">${S.key?'✓ Reconnaissance activée':'Non activée : l\'ajout se fait alors à la main.'}</p></div>
-  <div class="card"><b>Sauvegarde</b><p>Votre cave est enregistrée uniquement sur ce téléphone. Faites une sauvegarde de temps en temps.</p><button class="ghost" id="bk">Sauvegarder ma cave</button><button class="ghost" id="rs">Restaurer une sauvegarde</button></div></div>`);
+  ${SEG()?'<div class="card"><b>Détourage des bouteilles</b><p id="detstate">Vérification…</p></div>':''}<div class="card"><b>Sauvegarde</b><p>Votre cave est enregistrée uniquement sur ce téléphone. Faites une sauvegarde de temps en temps.</p><button class="ghost" id="bk">Sauvegarder ma cave</button><button class="ghost" id="rs">Restaurer une sauvegarde</button><button class="ghost" id="csv">Exporter en tableau (Excel)</button></div></div>`);
   $('#sheet .x').onclick=closeSheet;
+  if(RELAIS&&!S.key){const c=$('#kpaste').closest('.card');c.querySelector('p').textContent='Photographiez une bouteille : l\'app lit l\'étiquette toute seule. Rien à régler.';['#kpaste','#k','#ksave'].forEach(s=>$(s).style.display='none');$('#kstate').textContent='✓ Lecture automatique activée';
+    relais('/v1/quota').then(j=>{const el=$('#kstate');if(el&&j.quota&&j.quota.texte)el.textContent=(j.quota.restant?'✓ Lecture automatique activée. ':'')+j.quota.texte}).catch(()=>{})}
   $('#ksave').onclick=()=>{S.key=$('#k').value.trim();ls('mc2_gmodel','');$('#kstate').textContent=S.key?'✓ Reconnaissance activée':'Non activée';toast('Enregistré')};
   $('#kpaste').onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!/^(AIza|sk-ant|AQ\.)/.test(t)){toast('Copiez d\'abord la clé reçue par message');return}$('#k').value=t;S.key=t;ls('mc2_gmodel','');$('#kstate').textContent='✓ Reconnaissance activée';toast('Clé enregistrée')}catch(e){toast('Appuyez longuement dans la case et choisissez Coller')}};
-  $('#bk').onclick=backup;$('#rs').onclick=()=>$('#restore').click()};
-async function backup(){const blob=new Blob([JSON.stringify(wines)],{type:'application/json'});const name=`ma-cave-${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.json`;
+  if(SEG()){segPret=null;preparerDetourage().then(p=>{const el=$('#detstate');if(el)el.textContent=p?'✓ Prêt : les bouteilles sont détourées sur le téléphone.':'En préparation : le téléphone télécharge le module de Google (quelques minutes, en Wi-Fi de préférence).'})}
+  $('#bk').onclick=backup;$('#csv').onclick=exportCSV;$('#rs').onclick=()=>$('#restore').click()};
+/* dans l'app Android / iPhone : le fichier part par le menu Partager du téléphone */
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+async function partageNatif(blob,name,titre){const P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins;if(!P||!P.Filesystem||!P.Share)return false;
+  try{const r=await P.Filesystem.writeFile({path:name,data:await blobB64(blob),directory:'CACHE'});await P.Share.share({title:titre,files:[r.uri]})}
+  catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Le partage n\'a pas fonctionné. Réessayez.')}
+  return true}
+function csvCell(v){v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+async function exportCSV(){const H=['Couleur','Région','Appellation','Nom','Cuvée','Domaine','Millésime','Bouteilles','Emplacement',"Prix d'achat (€)",'Valeur (€)','À boire à partir de',"À boire jusqu'en",'Cépages','Accords'];
+  const num=n=>n?String(Math.round(n*100)/100).replace('.',','):'';
+  const L=sorted().map(w=>[COL[w.couleur]?COL[w.couleur].l:w.couleur,macro(w),w.appellation,w.nom,w.cuvee,w.domaine,w.annee,+w.qty||0,w.emplacement,num(prixOf(w)),num(prixOf(w)*(+w.qty||0)),w.garde_de,w.garde_a,w.cepages,(w.accords||[]).join(', ')]);
+  const txt='﻿'+[H,...L].map(r=>r.map(csvCell).join(';')).join('\r\n');
+  const blob=new Blob([txt],{type:'text/csv;charset=utf-8'}),name=`ma-cave-${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.csv`;
+  if(await partageNatif(blob,name,'Ma cave en tableau'))return;
+  try{const f=new File([blob],name,{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Ma cave en tableau'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function backup(){const blob=new Blob([JSON.stringify({app:'ma-cave',version:2,wines,bues})],{type:'application/json'});const name=`ma-cave-${new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')}.json`;
+  if(await partageNatif(blob,name,'Sauvegarde Ma Cave'))return;
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Ma Cave'});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-$('#restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;
+$('#restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data&&Array.isArray(data.wines)?data.wines:null;if(!arr)throw 0;const hb=data&&Array.isArray(data.bues)?data.bues:null;
   const ok=await confirmBox({titre:'Restaurer ?',texte:`${arr.length} vins trouvés. Ils remplaceront la cave actuelle.`,oui:'Restaurer',icone:false});if(!ok)return;
-  for(const w of wines)await dbDel(w.id);wines=arr.map(w=>Object.assign({id:uid()},w));for(const w of wines)await dbPut(w);closeSheet();renderCave();toast('Cave restaurée')}catch(_){toast('Fichier non reconnu')}});
+  for(const w of wines)await dbDel(w.id);wines=arr.map(w=>Object.assign({id:uid()},w));for(const w of wines)await dbPut(w);if(hb){await buClear();bues=hb.slice().sort((a,b)=>b.date-a.date);for(const b of bues)await buPut(b)}closeSheet();renderCave();toast('Cave restaurée')}catch(_){toast('Fichier non reconnu')}});
 
 /* ---------- démarrage ---------- */
-(async()=>{await idb();wines=(await dbAll())||[];
+(async()=>{await idb();wines=(await dbAll())||[];for(const w of wines)if(!isSpi(w)&&estSpi(w)){w.couleur='spiritueux';w.type_spi=guessSpi(w);w.garde_de=w.garde_a=null;w.niveau=w.niveau||'pleine';await dbPut(w)}bues=((await buAll())||[]).sort((a,b)=>b.date-a.date);
   const EX=['Château Lynch-Bages','Gevrey-Chambertin','Côte-Rôtie Brune et Blonde','Châteauneuf-du-Pape','Chablis Premier Cru Montée de Tonnerre','Riesling Schlossberg Grand Cru','Whispering Angel','Special Cuvée','Château Suduiraut'];
   if(ls('mc2_seedv')!=='papa3'&&(!wines.length||wines.every(w=>EX.includes(w.nom)||!String(w.photo||'').startsWith('data:')))){try{const r=await fetch('cave.json',{cache:'no-store'});if(r.ok){const arr=await r.json();for(const w of wines)await dbDel(w.id);wines=arr.map(w=>Object.assign({qty:1},w,{id:w.id||uid()}));for(const w of wines)await dbPut(w);ls('mc2_seedv','papa3')}}catch(e){}}
   else ls('mc2_seedv','papa3');
   try{const r=await fetch('cave.json',{cache:'no-store'});if(r.ok){const arr=await r.json();for(const w of wines){const m=arr.find(x=>x.id===w.id);if(m&&!String(w.photo||'').startsWith('data:')&&(w.photo!==m.photo||w.photo_full!==m.photo_full)){w.photo=m.photo;w.photo_full=m.photo_full;w.photo_note=m.photo_note;delete w.photo_url;await dbPut(w)}}}}catch(e){}
-  renderCave();kick();persistAsk();setTimeout(()=>{loadBGR().then(cutWebPhotos).catch(()=>{})},5000)})();
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+  renderCave();kick();persistAsk();chargerLiens();setTimeout(()=>{if(SEG())preparerDetourage();else loadBGR().then(cutWebPhotos).catch(()=>{})},5000)})();
+if(!NATIF&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
