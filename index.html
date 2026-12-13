@@ -379,9 +379,27 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.v==='ca
 /* ---------- MA CAVE : catégories › régions › liste ---------- */
 function sorted(){return wines.slice().sort((a,b)=>ORDER.indexOf(a.couleur)-ORDER.indexOf(b.couleur)||(a.region||'').localeCompare(b.region||'','fr')||title(a).localeCompare(title(b),'fr'))}
 const CATS=[{k:'rouge',l:'Rouges',bg:'radial-gradient(120% 140% at 85% 100%,#7a1428,#3a0a14 55%,#1c070b)'},{k:'blanc',l:'Blancs',bg:'radial-gradient(120% 140% at 85% 100%,#8a7432,#3a3014 55%,#1a160a)'},{k:'rose',l:'Rosés',bg:'radial-gradient(120% 140% at 85% 100%,#b0606c,#4a1e26 55%,#1e0c10)'},{k:'effervescent',l:'Champagnes',bg:'radial-gradient(120% 140% at 85% 100%,#a8843e,#3a2c12 55%,#120d06)'},{k:'liquoreux',l:'Liquoreux',bg:'radial-gradient(120% 140% at 85% 100%,#a8661a,#3a240a 55%,#140c04)'}];
-function macro(w){const r=(w.region||'').toLowerCase();
-  for(const [k,l] of [['bourgogne','Bourgogne'],['bordeaux','Bordeaux'],['rhône','Vallée du Rhône'],['rhone','Vallée du Rhône'],['loire','Loire'],['languedoc','Languedoc'],['provence','Provence'],['champagne','Champagne'],['alsace','Alsace']])if(r.includes(k))return l;
-  return w.region?w.region.split(' · ')[0]:'Autres'}
+const REGIONS=['Bordeaux','Bourgogne','Beaujolais','Vallée du Rhône','Loire','Alsace','Champagne','Provence','Languedoc','Roussillon','Sud-Ouest','Jura','Savoie','Corse','Italie','Espagne','Portugal','Allemagne','Autre pays'];
+const REGKW=[['Champagne','champagne'],['Alsace','alsace|gewurz|riesling|sylvaner'],['Beaujolais','beaujolais|morgon|fleurie|moulin a vent|moulinavent|brouilly|julienas|chiroubles|saint amour|regnie|chenas'],
+['Bourgogne','bourgogne|chablis|meursault|pommard|volnay|beaune|nuits|gevrey|chambertin|chassagne|puligny|montrachet|mercurey|givry|rully|macon|pouilly fuisse|saint veran|santenay|savigny|aloxe|corton|vosne|chambolle|morey|marsannay|fixin|auxey|monthelie|saint romain|saint aubin|maranges|irancy|vire clesse|montagny|ladoix|pernand|clos de vougeot|vougeot|echezeaux|musigny|cote de beaune|cote de nuits|hautes cotes'],
+['Bordeaux','bordeaux|medoc|pauillac|margaux|saint julien|saint estephe|listrac|moulis|pessac|leognan|graves|saint emilion|pomerol|fronsac|lalande|castillon|entre deux mers|blaye|cotes de bourg|sauternes|barsac|loupiac|cadillac|chateau mouton|lafite|latour|petrus'],
+['Vallée du Rhône','rhone|chateauneuf|gigondas|vacqueyras|cote rotie|hermitage|crozes|saint joseph|cornas|condrieu|lirac|tavel|rasteau|cairanne|beaumes|vinsobres|ventoux|luberon|costieres|grignan|saint peray|chateau grillet'],
+['Loire','loire|sancerre|pouilly fume|vouvray|chinon|bourgueil|saumur|muscadet|anjou|savennieres|menetou|quincy|reuilly|touraine|montlouis|coteaux du layon|quarts de chaume|bonnezeaux|cheverny|valencay|nicolas de bourgueil'],
+['Provence','provence|bandol|cassis|bellet|palette|baux|coteaux d aix|aix en provence|sainte victoire'],
+['Languedoc','languedoc|pic saint loup|corbieres|minervois|faugeres|saint chinian|fitou|limoux|larzac|pays d oc|picpoul|la clape|pezenas|cabardes|malepere|grès de montpellier|gres de montpellier|herault'],
+['Roussillon','roussillon|collioure|banyuls|maury|rivesaltes'],
+['Sud-Ouest','sud ouest|madiran|cahors|jurancon|gaillac|bergerac|monbazillac|pecharmant|irouleguy|fronton|buzet|marcillac|cotes de gascogne|gascogne|saint mont|pacherenc|tursan|duras|marmandais'],
+['Jura','jura|arbois|chateau chalon|vin jaune|l etoile|macvin'],['Savoie','savoie|apremont|chignin|abymes|crepy|seyssel|roussette|mondeuse|jongieux'],['Corse','corse|patrimonio|ajaccio|calvi|figari|sartene|porto vecchio'],
+['Italie','italie|italy|toscane|chianti|barolo|barbaresco|brunello|montalcino|valpolicella|amarone|prosecco|piemont|sicile|veneto|bolgheri|primitivo|montepulciano'],['Espagne','espagne|spain|rioja|ribera|priorat|rueda|cava|jerez|toro|rias baixas'],['Portugal','portugal|porto|douro|alentejo|vinho verde|madere|madeira'],['Allemagne','allemagne|mosel|moselle allemande|rheingau|pfalz']];
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ');
+function guessRegion(w){const reg=nrm(w.region);
+  for(const r of REGIONS)if(reg&&reg.includes(nrm(r).trim()))return r;
+  for(const [r,k] of REGKW)if(reg&&new RegExp('\\b('+k+')\\b').test(reg))return r;
+  const txt=' '+nrm([w.appellation,w.nom,w.cuvee,w.domaine].join(' '))+' ';
+  for(const [r,k] of REGKW)if(new RegExp('\\b('+k+')\\b').test(txt))return r;
+  if(w.pays&&!/france/i.test(w.pays))return REGIONS.includes(w.pays)?w.pays:'Autre pays';
+  return ''}
+function macro(w){return guessRegion(w)||(w.region?w.region.split(' · ')[0]:'Autres')}
 function subreg(w){const p=(w.region||'').split(' · ');return p[1]||(/(nord|sud)/i.test(p[0])?p[0]:'')}
 let nav={c:null,r:null};
 const cnt=ws=>ws.reduce((s,w)=>s+(+w.qty||0),0);
@@ -475,7 +493,7 @@ async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);
 function editWine(id){const w=wines.find(x=>x.id===id);if(!w)return;
   const F=[['nom','Nom du vin'],['cuvee','Cuvée'],['domaine','Domaine'],['appellation','Appellation'],['region','Région'],['cepages','Cépages'],['temperature','Température de service']];
   openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Modifier la fiche</h2>
-  <div class="form">${F.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(w[k]||'')}"></label>`).join('')}
+  <div class="form">${F.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(w[k]||'')}"${k==='region'?' list="reglist" placeholder="ex. Bourgogne"':''}></label>`).join('')}<datalist id="reglist">${REGIONS.map(r=>`<option value="${r}">`).join('')}</datalist>
   <div class="two"><label>Année<input data-k="annee" inputmode="numeric" value="${esc(w.annee||'')}"></label>
   <label>Couleur<select data-k="couleur">${ORDER.map(c=>`<option value="${c}" ${w.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
   <div class="two"><label>À boire à partir de<input data-k="garde_de" inputmode="numeric" value="${esc(w.garde_de||'')}"></label>
@@ -574,7 +592,7 @@ async function handlePhoto(file){go('add');
   if(!err&&d.trouve&&!d.annee&&d.couleur!=='effervescent')err='Je n\'ai pas trouvé l\'année (souvent sur la collerette du col). Ajoutez-la si vous la voyez.';
   showFound(d,err,!!err&&!!(d.nom||d.domaine))}
 function PROMPT_ID(){return `Tu es un sommelier expert. Cette photo montre une bouteille de vin entière. Lis TOUTES les étiquettes visibles : étiquette principale, collerette sur le col (souvent le millésime), capsule, contre-étiquette. Identifie précisément le vin. Réponds UNIQUEMENT par un objet JSON valide, sans aucun texte autour :
-{"trouve":true,"nom":"nom de la cuvée ou du château","domaine":"producteur / domaine / maison","appellation":"AOC ou dénomination","region":"ex. Bordeaux","pays":"France","annee":2018,"couleur":"rouge|blanc|rose|effervescent|liquoreux","cepages":"cépages principaux","garde_de":2024,"garde_a":2032,"temperature":"16–17 °C","degustation":"2 phrases simples et gourmandes, sans jargon","accords":["5 plats précis et courants en France"],"tags":["3 à 7 parmi : ${TAGS.join(', ')}"],"cadre":{"x":0.31,"y":0.05,"w":0.38,"h":0.9}}
+{"trouve":true,"nom":"nom de la cuvée ou du château","domaine":"producteur / domaine / maison","appellation":"AOC ou dénomination","region":"UNE valeur parmi : ${REGIONS.join(', ')}","pays":"France","annee":2018,"couleur":"rouge|blanc|rose|effervescent|liquoreux","cepages":"cépages principaux","garde_de":2024,"garde_a":2032,"temperature":"16–17 °C","degustation":"2 phrases simples et gourmandes, sans jargon","accords":["5 plats précis et courants en France"],"tags":["3 à 7 parmi : ${TAGS.join(', ')}"],"cadre":{"x":0.31,"y":0.05,"w":0.38,"h":0.9}}
 Règles : "annee" = nombre, ou null si tu ne la lis pas vraiment (ne l'invente pas). "garde_de"/"garde_a" = fenêtre de dégustation idéale estimée. "cadre" = rectangle qui entoure toute la bouteille, du bouchon au fond, en fractions de la largeur/hauteur de l'image (0 à 1). Si ce n'est pas une bouteille de vin ou si c'est illisible : {"trouve":false,"raison":"phrase courte et gentille expliquant quoi faire"}.`}
 function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom||d.domaine);
   const dup=has&&wines.find(w=>same(w,d));
@@ -587,6 +605,7 @@ function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom|
       <div class="two"><label>Année<input id="f_an" inputmode="numeric" value="${esc(d.annee||'')}"></label>
       <label>Couleur<select id="f_col">${ORDER.map(c=>`<option value="${c}" ${d.couleur===c?'selected':''}>${COL[c].l}</option>`).join('')}</select></label></div>
       <label>Appellation<input id="f_app" value="${esc(d.appellation)}"></label>
+      <label>Région<select id="f_reg"><option value="">Je ne sais pas (devinée d'après le nom)</option>${REGIONS.map(r=>`<option ${guessRegion(d)===r?'selected':''}>${r}</option>`).join('')}</select></label>
     </div>
     ${has&&!open?`<button class="link" id="edit" style="padding:0">Corriger les infos</button>`:''}
     ${dup?`<p class="sub" style="margin:10px 0 0">Vous avez déjà ce vin (${dup.qty} bout.) : je les ajoute au même endroit.</p>`:''}
@@ -601,7 +620,8 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const same=(a,b)=>norm(a.nom)===norm(b.nom)&&norm(a.domaine)===norm(b.domaine)&&String(a.annee||'')===String(b.annee||'');
 async function saveNew(){const d=Object.assign({},add.data);
   const v=id=>{const el=$('#'+id);return el?el.value.trim():''};
-  if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app')}
+  if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app');d.region=v('f_reg')||d.region}
+  if(!REGIONS.includes(d.region)){const g=guessRegion(d);if(g)d.region=g}
   if(!d.nom&&!d.domaine){toast('Indiquez au moins le nom du vin');return}
   if(!COL[d.couleur])d.couleur='rouge';
   const dup=wines.find(w=>same(w,d));
