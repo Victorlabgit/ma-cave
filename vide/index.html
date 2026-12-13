@@ -604,7 +604,7 @@ function histHTML(){
     return `<button class="brow hist" data-b="${e.id}"><span class="th">${visual(w)}</span><span><span class="n">${esc(title(w))}</span><span class="s">${esc([w.annee,dateFR(e.date),e.occasion].filter(Boolean).join(' · '))}</span>${starsHTML(e.note)}</span></button>`}).join('')}</div>`}
 /* ---------- « Où l'acheter ? » : liens vers un caviste en ligne, servis par le relais ---------- */
 let LIENS=null;try{LIENS=JSON.parse(ls('mc2_liens')||'null')}catch(e){}
-function chargerLiens(){if(!RELAIS)return;fetch(RELAIS+'/v1/liens').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.familles){const neuf=!LIENS;LIENS=j;ls('mc2_liens',JSON.stringify(j));if(neuf&&$('#v-bilan').classList.contains('on'))renderBilan();if($('#v-cave').classList.contains('on'))renderCave()}}).catch(()=>{})}
+function chargerLiens(){fetch('https://ma-cave-relais.victor-andre-wagner.workers.dev/v1/liens').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.familles){const neuf=!LIENS;LIENS=j;ls('mc2_liens',JSON.stringify(j));if(neuf&&$('#v-bilan').classList.contains('on'))renderBilan();if($('#v-cave').classList.contains('on'))renderCave()}}).catch(()=>{})}
 function ouvrirLien(url){if(!/^https:\/\//.test(url))return;const B=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Browser;
   if(B)B.open({url}).catch(()=>window.open(url,'_blank','noopener'));else window.open(url,'_blank','noopener')}
 const COUL_L={rouge:'rouges',blanc:'blancs',rose:'rosés',effervescent:'champagnes',liquoreux:'liquoreux',spiritueux:'spiritueux'};
