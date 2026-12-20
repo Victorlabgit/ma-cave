@@ -72,6 +72,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .niche .bt img,.niche .bt svg{max-height:225px;max-width:98px;width:auto;height:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.7));transition:transform .3s}
 .niche .bt img.card{height:225px;width:96px;max-height:none;max-width:none;object-fit:cover;border-radius:10px;border:3px solid #f3ead8}
 .niche:active .bt img{transform:translateY(-6px) scale(1.03)}
+.niche .fbadge{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;background:linear-gradient(180deg,#f0d896,#c99a45);color:#2a160c;font:800 10.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.11em;text-transform:uppercase;padding:6px 9px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 0 1px rgba(255,236,190,.5) inset;white-space:nowrap}
+.niche.fbig .bt img,.niche.fbig .bt svg{max-height:248px;max-width:108px}.niche.fbig .bt img.card{height:240px;width:104px}
+.fpill{display:inline-block;align-self:flex-start;margin:3px 0 2px;background:linear-gradient(180deg,#f0d896,#c99a45);color:#2a160c;font:800 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.bd.fbd{background:linear-gradient(180deg,#f0d896,#c99a45);color:#2a160c;font-weight:800;border-color:transparent}
 .plank{position:relative;z-index:2;width:100%;height:16px;background:linear-gradient(180deg,#8a5a34,#5a3720 45%,#3a2214);box-shadow:0 8px 14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,170,.35)}
 .nl{height:66px;width:100%;padding:8px 8px 0;text-align:center;display:block;background:#140a0c}
 .nl b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 15px/1.15 var(--serif);color:var(--ink)}
@@ -375,8 +379,13 @@ let bues=[];
 function txb(mode,fn){return new Promise(res=>{if(!db)return res();try{const t=db.transaction('bues',mode);const r=fn(t.objectStore('bues'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res()}catch(e){res()}})}
 const buAll=()=>txb('readonly',s=>s.getAll()),buPut=b=>txb('readwrite',s=>s.put(b)),buClear=()=>txb('readwrite',s=>s.clear());
 const FORMATS=['Quart (20 cl)','Demi-bouteille (37,5 cl)','Clavelin (62 cl)','Bouteille (75 cl)','Magnum (1,5 L)','Double magnum (3 L)','Grand format (plus de 3 L)','70 cl (spiritueux)','1 L (spiritueux)','Autre format'];
-const FMT_HINT='À choisir vous-même : la photo ne détecte pas le format de la bouteille.';
-function fmtSelect(attr,cur){return `<select ${attr}><option value="">Non précisé</option>${FORMATS.map(f=>`<option ${cur===f?'selected':''}>${f}</option>`).join('')}${cur&&!FORMATS.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select><span style="display:block;font-size:13px;opacity:.75;margin-top:4px">${FMT_HINT}</span>`}
+const FMT_HINT='⚠️ Vérifiez le format vous-même : la photo ne le détecte pas (magnum, demi-bouteille…).';
+const FMT_STD=['Bouteille (75 cl)','70 cl (spiritueux)'];
+const fmtKey=f=>(!f||FMT_STD.includes(f))?'':f;
+const FMT_SHORT={'Quart (20 cl)':'Quart','Demi-bouteille (37,5 cl)':'Demi','Clavelin (62 cl)':'Clavelin','Magnum (1,5 L)':'Magnum','Double magnum (3 L)':'Double magnum','Grand format (plus de 3 L)':'Grand format','1 L (spiritueux)':'1 L'};
+function fmtBadge(w){const f=w&&w.format;if(!f||FMT_STD.includes(f))return '';return FMT_SHORT[f]||(f==='Autre format'?'Autre format':f)}
+const fmtBig=w=>['Magnum (1,5 L)','Double magnum (3 L)','Grand format (plus de 3 L)'].includes(w&&w.format);
+function fmtSelect(attr,cur){return `<select ${attr}><option value="">Non précisé</option>${FORMATS.map(f=>`<option ${cur===f?'selected':''}>${f}</option>`).join('')}${cur&&!FORMATS.includes(cur)?`<option selected>${esc(cur)}</option>`:''}</select><span style="display:block;font-size:13px;color:var(--gold);margin-top:5px;line-height:1.35">${FMT_HINT}</span>`}
 const SNAP=['format','type_spi','age','degre','niveau','nom','cuvee','domaine','appellation','region','pays','annee','couleur','cepages','garde_de','garde_a','temperature','degustation','accords','tags','photo','photo_full','emplacement','prix'];
 function snapOf(w){const s={};SNAP.forEach(k=>{if(w[k]!=null&&w[k]!=='')s[k]=w[k]});return s}
 const prixOf=w=>{const p=parseFloat(String(w.prix==null?'':w.prix).replace(',','.'));return p>0?p:0};
@@ -468,10 +477,10 @@ let nav={c:null,r:null};
 const cnt=ws=>ws.reduce((s,w)=>s+(+w.qty||0),0);
 const plural=(n,a)=>`${n} ${a}${n>1?'s':''}`;
 const hasPic=w=>/^(data:|photos\/)/.test(String(w.photo||''));
-function niche(w,i){return `<button class="niche" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span><span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc((isSpi(w)?[w.age,w.niveau&&w.niveau!=='pleine'?NIVEAUX.find(n=>n[0]===w.niveau)[1].toLowerCase():null]:[w.annee,w.cuvee]).filter(Boolean).join(' · '))}</i></span></button>`}
+function niche(w,i){return `<button class="niche${fmtBig(w)?' fbig':''}" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span>${fmtBadge(w)?`<span class="fbadge">${esc(fmtBadge(w))}</span>`:''}<span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc((isSpi(w)?[w.age,w.niveau&&w.niveau!=='pleine'?NIVEAUX.find(n=>n[0]===w.niveau)[1].toLowerCase():null]:[w.annee,w.cuvee]).filter(Boolean).join(' · '))}</i></span></button>`}
 function backBtn(label){return `<button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>${esc(label)}</button>`}
 function kick(){}
-const rowHTML=w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${w.emplacement?`<span class="loc">📍 ${esc(w.emplacement)}</span>`:''}${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`;
+const rowHTML=w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span>${fmtBadge(w)?`<span class="fpill">${esc(fmtBadge(w))}</span>`:''}<span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${w.emplacement?`<span class="loc">📍 ${esc(w.emplacement)}</span>`:''}${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`;
 function renderCave(){
   const box=$('#wheel'),tot=cnt(wines);
   if(nav.c&&!wines.some(w=>w.couleur===nav.c))nav={c:null,r:null};
@@ -540,7 +549,7 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
   <div class="dbody">
     ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}
     <h2>${esc(title(w))}</h2>${w.cuvee?`<div class="dom" style="color:var(--ink);font-family:var(--serif);font-size:22px;margin:-2px 0 10px">${esc(w.cuvee)}</div>`:''}
-    <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${spi?esc(guessSpi(w)):c.l}</span>${spi&&w.age?`<span class="bd">${esc(w.age)}</span>`:''}${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
+    <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${spi?esc(guessSpi(w)):c.l}</span>${spi&&w.age?`<span class="bd">${esc(w.age)}</span>`:''}${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${fmtBadge(w)?`<span class="bd fbd">${esc(fmtBadge(w))}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
     <div class="stock"><div class="step" style="border:0"><span class="l">Bouteilles<br>en cave</span><div class="stepper"><button data-q="-1" aria-label="Une de moins">−</button><output id="dq">${+w.qty||0}</output><button data-q="1" aria-label="Une de plus">+</button></div></div>
     ${spi?`<div class="niv"><span class="l">Bouteille ouverte</span><div class="nivb">${NIVEAUX.map(([k,l])=>`<button class="dish${(w.niveau||'pleine')===k?' on':''}" data-n="${k}">${l}</button>`).join('')}</div></div><button class="big" id="open1">Bouteille terminée</button>`:`<button class="big" id="open1">J'ouvre une bouteille</button>`}</div>
     ${(()=>{const l=lienVin(w);if(!l)return '';const fin=spi?((+w.qty||0)<=1&&['moitie','fin'].includes(w.niveau)):(+w.qty||0)<=1;if(!fin)return '';
@@ -775,7 +784,7 @@ function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom|
       <label>Appellation<input id="f_app" value="${esc(d.appellation)}"></label>
       <label id="f_regw" style="${d.couleur==='spiritueux'?'display:none':''}">Région<select id="f_reg"><option value="">Je ne sais pas (devinée d'après le nom)</option>${REGIONS.map(r=>`<option ${guessRegion(d)===r?'selected':''}>${r}</option>`).join('')}</select></label>
     </div>
-    <div class="form" style="margin-top:6px"><label>Emplacement (facultatif)<input id="f_empl" list="empllist" placeholder="ex. Casier 3, en haut"></label><label>Prix d'achat par bouteille (facultatif)<input id="f_prix" inputmode="decimal" placeholder="ex. 18,50"></label><label>Format (facultatif)${fmtSelect('id="f_fmt"','')}</label>${emplList()}</div>
+    <div class="form" style="margin-top:6px"><label>Emplacement (facultatif)<input id="f_empl" list="empllist" placeholder="ex. Casier 3, en haut"></label><label>Prix d'achat par bouteille (facultatif)<input id="f_prix" inputmode="decimal" placeholder="ex. 18,50"></label><label>Format (facultatif)${fmtSelect('id="f_fmt"',d.couleur==='spiritueux'?'70 cl (spiritueux)':'Bouteille (75 cl)')}</label>${emplList()}</div>
     ${has&&!open?`<button class="link" id="edit" style="padding:0">Corriger les infos</button>`:''}
     ${dup?`<p class="sub" style="margin:10px 0 0">Vous avez déjà ce vin (${dup.qty} bout.) : je les ajoute au même endroit.</p>`:''}
     <div class="step"><span class="l">Combien de<br>bouteilles ?</span><div class="stepper"><button data-a="-1" aria-label="Une de moins">−</button><output id="aq">${add.qty}</output><button data-a="1" aria-label="Une de plus">+</button></div></div>
@@ -787,7 +796,7 @@ function showFound(d,err,open){add.data=d;add.qty=add.qty||1;const has=!!(d.nom|
   $('#f_col').onchange=()=>{const sp=$('#f_col').value==='spiritueux';$('#f_spi').style.display=sp?'':'none';$('#f_regw').style.display=sp?'none':''};
   $('#again').onclick=()=>$('#cam').click();$('#save').onclick=saveNew}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
-const same=(a,b)=>norm(a.nom)===norm(b.nom)&&norm(a.domaine)===norm(b.domaine)&&String(a.annee||'')===String(b.annee||'')&&String(a.format||'')===String(b.format||'');
+const same=(a,b)=>norm(a.nom)===norm(b.nom)&&norm(a.domaine)===norm(b.domaine)&&String(a.annee||'')===String(b.annee||'')&&fmtKey(a.format)===fmtKey(b.format);
 async function saveNew(){const d=Object.assign({},add.data);
   const v=id=>{const el=$('#'+id);return el?el.value.trim():''};
   if($('#ff').style.display!=='none'){d.nom=v('f_nom');d.domaine=v('f_dom');d.annee=parseInt(v('f_an'))||null;d.couleur=v('f_col');d.appellation=v('f_app');if(d.couleur==='spiritueux'){d.type_spi=v('f_type');d.age=v('f_age');d.degre=parseFloat(v('f_deg').replace(',','.'))||null}else d.region=v('f_reg')||d.region}
@@ -798,7 +807,7 @@ async function saveNew(){const d=Object.assign({},add.data);
   d.format=v('f_fmt');
   const empl=v('f_empl'),prix=parseFloat(v('f_prix').replace(',','.').replace(/[^0-9.]/g,''))||null;
   const dup=wines.find(w=>same(w,d));
-  if(dup){dup.qty=(+dup.qty||0)+add.qty;if(add.photo&&!isReal(dup)){dup.photo=add.photo;if(add.cutting)dup.photo_tmp=1}add.savedId=dup.id;if(empl)dup.emplacement=empl;if(prix)dup.prix=prix;await dbPut(dup)}
+  if(dup){dup.qty=(+dup.qty||0)+add.qty;if(add.photo&&!isReal(dup)){dup.photo=add.photo;if(add.cutting)dup.photo_tmp=1}add.savedId=dup.id;if(d.format&&!dup.format)dup.format=d.format;if(empl)dup.emplacement=empl;if(prix)dup.prix=prix;await dbPut(dup)}
   else{const w={id:uid(),nom:d.nom||'',domaine:d.domaine||'',appellation:d.appellation||'',region:d.region||'',pays:d.pays||'',annee:d.annee||null,couleur:d.couleur,cepages:d.cepages||'',garde_de:d.garde_de||null,garde_a:d.garde_a||null,temperature:d.temperature||'',degustation:d.degustation||'',accords:d.accords||[],tags:(d.tags||[]).filter(t=>TAGS.includes(t)),qty:add.qty,photo:add.photo||null,emplacement:empl,prix,format:d.format||'',added:Date.now()};if(d.couleur==='spiritueux')Object.assign(w,{type_spi:d.type_spi,age:d.age||'',degre:d.degre||null,niveau:'pleine'});if(add.cutting)w.photo_tmp=1;add.savedId=w.id;wines.push(w);await dbPut(w)}
   vibrate();toast(`${add.qty} bouteille${add.qty>1?'s':''} ajoutée${add.qty>1?'s':''} à la cave${add.cutting?' — la photo se finalise':''}`);filter='tout';go('cave')}
 
