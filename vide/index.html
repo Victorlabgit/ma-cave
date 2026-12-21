@@ -321,6 +321,85 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.05;lett
 .set textarea{width:100%;color:var(--ink)}
 .set input{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:#160c0f;padding:0 14px;font-size:16px}
 </style>
+<!-- ============ ÉCRIN : lumière, bois, mouvement (22/12/2026) ============ -->
+<style>
+:root{--bois:linear-gradient(180deg,rgba(255,226,180,.5) 0,rgba(255,226,180,0) 2px),repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 1px,transparent 1px 7px,rgba(255,210,150,.05) 7px 8px,transparent 8px 19px),linear-gradient(180deg,#99663c,#6a4226 45%,#3d2415)}
+*,*::before,*::after{font-variant-numeric:lining-nums!important}
+.cat,.brow,.pick,.fam,.tile,.soonbar,.big,.ghost,.snap,.lib,.dish,.stepper button,.gear{transition:transform .16s ease,opacity .2s}
+.cat:active,.brow:active,.pick:active,.fam:active,.tile:active,.soonbar:active,.big:active,.ghost:active,.snap:active,.lib:active,.dish:active,.stepper button:active,.gear:active{transform:scale(.97)}
+/* les lampes de la cave s'allument à l'arrivée */
+.nuit{position:absolute;inset:0;z-index:15;background:#0b0506;opacity:0;pointer-events:none}
+.allume .nuit{animation:lampe .75s linear both;animation-delay:calc(160ms + var(--k,0)*130ms)}
+.allume .niche .nuit{animation-delay:calc(60ms + var(--k,0)*90ms)}
+@keyframes lampe{0%{opacity:.93}14%{opacity:.3}22%{opacity:.85}40%{opacity:.2}50%{opacity:.5}100%{opacity:0}}
+/* accueil : chaque couleur est une étagère éclairée */
+.cat{height:212px;align-items:flex-start;padding:24px 0 0 22px;border-radius:24px;border-color:rgba(255,225,180,.14);animation:none;background:radial-gradient(52% 74% at 70% 66%,var(--lum),transparent 100%),linear-gradient(180deg,#22120f,#150a0a)}
+.cat::before{content:"";position:absolute;inset:0;background:radial-gradient(9% 7% at 70% 0,rgba(255,244,214,.95),transparent),radial-gradient(38% 92% at 70% -6%,rgba(255,220,160,.42),rgba(255,200,130,.1) 58%,transparent 78%)}
+.cat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;z-index:1;background:var(--bois);box-shadow:0 -8px 16px -6px rgba(0,0,0,.75)}
+.cat b{font-size:40px}
+.cat i{color:#ecdcc6;font-size:16px;line-height:1.45}
+.cat .cb{right:16px;bottom:15px;height:182px;width:54%;z-index:2}
+.cat .cb svg{position:absolute;bottom:0;width:auto;z-index:calc(10 - var(--i))}
+.cat .cb img,.cat .cb svg{right:calc(var(--i)*22%);height:calc(180px - var(--i)*17px);filter:drop-shadow(0 6px 6px rgba(0,0,0,.65)) brightness(calc(1 - var(--i)*.1))}
+.cat .go{top:auto;bottom:34px;left:20px;right:auto;z-index:16;border:1px solid rgba(255,225,180,.28);background:rgba(20,8,8,.45)}
+.cat.empty{height:128px;padding:20px 0 0 22px;text-align:left;opacity:.6}
+.cat .cb :only-child:is(img,svg){right:auto;left:50%;transform:translateX(-50%)}
+/* étagères */
+.niche{animation:none;border-right:0;width:116px}
+.row-s{background:linear-gradient(180deg,rgba(255,226,180,.5) 0,transparent 2px) 0 236px/100% 20px no-repeat,repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 1px,transparent 1px 7px,rgba(255,210,150,.05) 7px 8px,transparent 8px 19px) 0 236px/100% 20px no-repeat,linear-gradient(180deg,#99663c,#6a4226 45%,#3d2415) 0 236px/100% 20px no-repeat,linear-gradient(180deg,#24140e,#160b0b) 0 256px/100% 80px no-repeat,linear-gradient(180deg,#1b0e0d,#2c1811 72%,#1d100b);box-shadow:none}
+.niche .bt svg{height:225px;width:auto;flex:none}.niche.fbig .bt svg{height:248px}
+.niche .spot{background:radial-gradient(22% 5% at 50% 0,rgba(255,246,220,.95),transparent),radial-gradient(58% 62% at 50% -4%,rgba(255,216,152,.5),rgba(255,190,120,.1) 58%,transparent 80%),radial-gradient(46% 26% at 50% 96%,rgba(255,204,140,.26),transparent 72%)}
+.niche .bt::after{content:"";position:absolute;left:14%;right:14%;bottom:-3px;height:9px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(4px);z-index:-1}
+.niche .bt img.card,.thumb.thb img.card,.brow .th img.card{border-color:#b9925c;filter:sepia(.28) brightness(.9)}
+.niche .bt img.card{height:200px;border-width:2px;border-radius:48px 48px 4px 4px}
+.plank{height:20px;background:var(--bois)}
+.nl{height:74px;padding:10px 8px 0;background:linear-gradient(180deg,#24140e,#160b0b)}
+.nl b{font-size:16.5px}.nl i{font-size:13px;color:#bba897}
+/* fiche : la bouteille posée sous la lampe, son millésime de chaque côté */
+.scene{height:384px;padding-bottom:16px;place-items:end center;overflow:hidden;background:linear-gradient(180deg,rgba(255,226,180,.5) 0,transparent 2px) bottom/100% 20px no-repeat,repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 1px,transparent 1px 7px,rgba(255,210,150,.05) 7px 8px,transparent 8px 19px) bottom/100% 20px no-repeat,linear-gradient(180deg,#99663c,#6a4226 45%,#3d2415) bottom/100% 20px no-repeat,radial-gradient(12% 4% at 50% 0,rgba(255,246,220,.9),transparent),radial-gradient(46% 88% at 50% -4%,rgba(255,220,160,.34),rgba(255,200,130,.08) 60%,transparent 80%),radial-gradient(78% 56% at 50% 66%,var(--lum,#8c1a32),transparent 100%),linear-gradient(180deg,#1b0d0e,#22120f)}
+.scene img,.scene svg{position:relative;z-index:2;height:304px;max-width:56%;filter:drop-shadow(0 12px 10px rgba(0,0,0,.6))}
+.scene::before,.scene::after{position:absolute;top:50%;width:50%;text-align:center;font:600 min(31vw,150px)/1 var(--serif);letter-spacing:-.02em;color:#f6dfb4;opacity:.4;transform:translateY(-30%)}
+.scene::before{content:attr(data-a);left:0;padding-right:66px}
+.scene::after{content:attr(data-b);right:0;padding-left:66px}
+.scene.arrive::before{animation:ga .7s .22s cubic-bezier(.2,.8,.2,1) both}.scene.arrive::after{animation:dr .7s .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ga{from{opacity:0;transform:translate(34%,-30%)}}@keyframes dr{from{opacity:0;transform:translate(-34%,-30%)}}
+.vole{position:fixed;z-index:45;pointer-events:none;object-fit:contain;filter:drop-shadow(0 18px 16px rgba(0,0,0,.6));will-change:transform}
+.scene+.dbody{padding-top:18px}
+.dbody h2{font-size:42px}
+.sheet.tire{transition:none}
+.stepper output.bond{animation:bond .3s ease}@keyframes bond{40%{transform:scale(1.28);color:var(--gold2)}}
+/* période de dégustation */
+.fen{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px}
+.fen>b{font:600 23px/1.15 var(--serif)}
+.tln{display:block;position:relative;height:17px;margin-top:8px}
+.tln em{position:absolute;transform:translateX(-50%);font-style:normal;font-size:12.5px;line-height:17px;color:var(--ink);white-space:nowrap}
+.tl{margin:5px 0 6px;height:10px;border-radius:5px}.tl i{border-radius:5px}.tl u{height:18px}
+.tlx{font-size:13px}
+/* santé : le verre se remplit */
+.verre{display:block;width:132px;height:176px;margin:-14px auto 4px;overflow:visible}
+.verre .vin{animation:verse 1.7s .35s cubic-bezier(.3,.1,.3,1) both}@keyframes verse{from{transform:translateY(74px)}}
+.verre .onde{animation:onde 1.5s .35s ease-out both}@keyframes onde{0%{transform:translateX(-26px)}35%{transform:translateX(14px)}65%{transform:translateX(-8px)}100%{transform:none}}
+.verre .bul{animation:bulle 1.7s linear infinite}@keyframes bulle{from{transform:translateY(0);opacity:.9}to{transform:translateY(-46px);opacity:0}}
+.sante{text-align:center}.sante h2{font-size:42px}
+/* le repas : le premier choix en vedette */
+.pick .medal{font-size:22px}
+.pick.p1{position:relative;min-height:236px;padding:18px 18px 18px 8px;gap:8px;overflow:hidden;border-color:rgba(240,217,168,.4);background:radial-gradient(12% 5% at 21% 0,rgba(255,246,220,.9),transparent),radial-gradient(36% 90% at 21% 0,rgba(255,220,160,.3),transparent 80%),radial-gradient(50% 80% at 21% 70%,var(--lum),transparent),linear-gradient(180deg,#2a191a,#190e0f)}
+.pick.p1 .thumb{width:120px;height:200px}.pick.p1 .thumb img,.pick.p1 .thumb svg{width:auto;max-width:112px;height:200px}
+.pick.p1 .medal{position:absolute;right:14px;top:14px;background:var(--gold)}
+.pick.p1 .rn{font-size:29px;padding-right:46px}.pick.p1 .rs{font-size:16px}.pick.p1 .why{font-size:16px;color:#ecdcc6}
+.pick.p2 .medal{background:#c9c4bd}.pick.p3 .medal{background:#b98559}
+/* bilan : le casier, un rond = une bouteille */
+.casier{display:block;width:100%;height:auto;margin-top:12px;padding:12px;border-radius:18px;background:linear-gradient(180deg,#1d0f0c,#120808);border:8px solid #5d3a22;box-shadow:inset 0 10px 24px #000,0 14px 30px -16px #000}
+.casier g{transition:opacity .25s}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.leg button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.leg button b{color:var(--gold2)}.leg button.on{border-color:var(--gold);background:#33201f}
+.bar .tr{height:16px;border-radius:8px}.bar .tr i{border-radius:8px}
+/* barre du bas : une petite lampe au-dessus de l'onglet ouvert */
+.tab{position:relative;font-size:12.5px}
+.tab:not(.mid)::before{content:"";position:absolute;top:-8px;left:50%;width:34px;height:3px;margin-left:-17px;border-radius:0 0 3px 3px;background:#ffe9bd;box-shadow:0 2px 16px 5px rgba(255,214,150,.42);transform:scaleX(0);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.tab.on:not(.mid)::before{transform:none;opacity:1}
+</style>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="veil" id="veil2" style="z-index:59"></div>
@@ -477,12 +556,50 @@ let nav={c:null,r:null};
 const cnt=ws=>ws.reduce((s,w)=>s+(+w.qty||0),0);
 const plural=(n,a)=>`${n} ${a}${n>1?'s':''}`;
 const hasPic=w=>/^(data:|photos\/)/.test(String(w.photo||''));
-function niche(w,i){return `<button class="niche${fmtBig(w)?' fbig':''}" data-id="${w.id}" style="animation-delay:${Math.min(i*40,600)}ms"><span class="spot"></span>${fmtBadge(w)?`<span class="fbadge">${esc(fmtBadge(w))}</span>`:''}<span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc((isSpi(w)?[w.age,w.niveau&&w.niveau!=='pleine'?NIVEAUX.find(n=>n[0]===w.niveau)[1].toLowerCase():null]:[w.annee,w.cuvee]).filter(Boolean).join(' · '))}</i></span></button>`}
+function niche(w,i){return `<button class="niche${fmtBig(w)?' fbig':''}" data-id="${w.id}" style="--k:${Math.min(i,8)}"><span class="spot"></span><span class="nuit"></span>${fmtBadge(w)?`<span class="fbadge">${esc(fmtBadge(w))}</span>`:''}<span class="bt">${visual(w)}</span>${w.qty>1?`<span class="nq">${w.qty}</span>`:''}<span class="plank"></span><span class="nl"><b>${esc(title(w))}</b><i>${esc((isSpi(w)?[w.age,w.niveau&&w.niveau!=='pleine'?NIVEAUX.find(n=>n[0]===w.niveau)[1].toLowerCase():null]:[w.annee,w.cuvee]).filter(Boolean).join(' · '))}</i></span></button>`}
 function backBtn(label){return `<button class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>${esc(label)}</button>`}
 function kick(){}
+/* ---------- écrin : lumière et mouvement ---------- */
+const LUM={rouge:'#8c1a32',blanc:'#8f8030',rose:'#b45f6c',effervescent:'#a8702c',liquoreux:'#b06a16',spiritueux:'#94501a'};
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let allumee=false,tAll;
+function allumer(){const v=$('#v-cave');allumee=true;v.classList.remove('allume');void v.offsetWidth;v.classList.add('allume');clearTimeout(tAll);tAll=setTimeout(()=>v.classList.remove('allume'),2300)}
+/* la bouteille touchée passe de l'étagère à sa fiche */
+function vol(from){const sc=$('#sheet .scene');if(!sc)return;sc.classList.add('arrive');
+  const a=from&&from.querySelector('.bt img:not(.card),.bt svg,.thumb img:not(.card),.thumb svg,.th img:not(.card),.th svg'),b=sc.querySelector('img,svg');
+  if(!a||!b||!a.animate||calme())return;const r=a.getBoundingClientRect();if(!r.width||!r.height)return;
+  const nat=a.naturalWidth?a.naturalWidth/a.naturalHeight:120/380,sh=$('#sheet'),S0=sh.getBoundingClientRect(),H=sc.getBoundingClientRect();
+  let h=304,w=h*nat;if(w>H.width*.56){w=H.width*.56;h=304}
+  const x=H.left+H.width/2-w/2,y=(innerHeight-S0.height)+(H.bottom-S0.top)-16-h;
+  const c=a.cloneNode(true);c.removeAttribute('class');c.setAttribute('class','vole');c.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const rr=Math.min(r.width/w,r.height/h);
+  document.body.appendChild(c);b.style.opacity=0;
+  const fin=()=>{b.style.opacity='';c.remove()};
+  const an=c.animate([{transform:`translate(${r.left+r.width/2-x-w/2}px,${r.top+r.height/2-y-h/2}px) scale(${rr})`},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.85,.25,1)'});
+  an.onfinish=fin;an.oncancel=fin;setTimeout(fin,900)}
+/* tirer la fiche vers le bas pour la fermer */
+(()=>{const s=$('#sheet');let y0=null,d=0;
+  s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0&&e.touches.length===1&&e.target.closest('.grab,.scene')&&!e.target.closest('.x')?e.touches[0].clientY:null;d=0},{passive:true});
+  s.addEventListener('touchmove',e=>{if(y0==null)return;d=e.touches[0].clientY-y0;if(d<=0){d=0;s.style.transform='';return}if(e.cancelable)e.preventDefault();s.classList.add('tire');s.style.transform=`translateY(${d}px)`},{passive:false});
+  const fin=()=>{if(y0==null)return;y0=null;s.classList.remove('tire');s.style.transform='';if(d>110){const x=s.querySelector('.x');x?x.click():closeSheet()}};
+  s.addEventListener('touchend',fin);s.addEventListener('touchcancel',()=>{d=0;fin()})})();
+const mill=w=>/^\d{4}$/.test(String(w.annee||''))?` data-a="${String(w.annee).slice(0,2)}" data-b="${String(w.annee).slice(2)}"`:' data-a="" data-b=""';
+function verreSVG(w){const c=C(w),b=w.couleur==='effervescent';
+  return `<svg class="verre" viewBox="0 0 120 160" aria-hidden="true"><defs><clipPath id="vclip"><path d="M29 10C24 48 28 84 60 86 92 84 96 48 91 10z"/></clipPath><linearGradient id="vvin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.g2}"/><stop offset="1" stop-color="${b?'#a8843e':c.g}"/></linearGradient></defs>
+  <g clip-path="url(#vclip)"><g class="vin"><path class="onde" d="M-20 42Q0 37 20 42T60 42T100 42T140 42V100H-20z" fill="url(#vvin)"/></g>${b?[42,52,60,68,77].map((x,i)=>`<circle class="bul" cx="${x}" cy="${78-(i%2)*5}" r="1.5" fill="#fff6dc" style="animation-delay:${(1.2+i*.31).toFixed(2)}s"/>`).join(''):''}</g>
+  <path d="M29 10C24 48 28 84 60 86 92 84 96 48 91 10" fill="rgba(255,255,255,.05)" stroke="#f0d9a8" stroke-width="1.8"/><ellipse cx="60" cy="10" rx="31" ry="4" fill="none" stroke="#f0d9a8" stroke-width="1.4"/><path d="M60 86v56M38 147q22-9 44 0" fill="none" stroke="#f0d9a8" stroke-width="2.2" stroke-linecap="round"/><path d="M36 22q-2 26 7 42" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/></svg>`}
+/* casier du bilan : un rond = une bouteille */
+function casierHTML(st){const L=[];ORDER.forEach(k=>{const n=cnt(st.filter(w=>w.couleur===k));if(n)L.push([k,n])});const tot=L.reduce((s,x)=>s+x[1],0);
+  const N=tot<=20?7:tot<=70?11:tot<=180?15:tot<=500?20:28,R=10,dy=17.4,pos=i=>{const p=2*N-1,q=Math.floor(i/p),m=i%p;return m<N?[R+m*20,R+q*2*dy]:[2*R+(m-N)*20,R+(q*2+1)*dy]};
+  let total=Math.max(tot,2*(2*N-1));while(((total)%(2*N-1))!==N&&(total%(2*N-1))!==0)total++;
+  const H=pos(total-1)[1]+R;let i=0;const c=(p,f)=>`<circle cx="${p[0]}" cy="${p[1].toFixed(1)}" r="9" fill="${f}"/>`;
+  const g=L.map(([k,n])=>{let h='';for(let j=0;j<n;j++,i++){const p=pos(i);h+=c(p,`url(#cz${k})`)+`<circle cx="${p[0]}" cy="${p[1].toFixed(1)}" r="4.2" fill="#000" fill-opacity=".2"/>`}return `<g data-k="${k}">${h}</g>`}).join('');
+  let v='';for(;i<total;i++)v+=`<circle cx="${pos(i)[0]}" cy="${pos(i)[1].toFixed(1)}" r="8.5" fill="#0a0404" stroke="#4a2e1c" stroke-width="1"/>`;
+  return `<div class="bsec" style="margin-top:10px"><h2>Votre casier</h2><p>Un rond, une bouteille. Touchez une couleur pour la repérer.</p><svg class="casier" viewBox="0 0 ${N*20} ${H.toFixed(1)}" role="img" aria-label="${plural(tot,'bouteille')} dans la cave"><defs>${L.map(([k])=>`<radialGradient id="cz${k}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${COL[k].g2}"/><stop offset="1" stop-color="${COL[k].g}"/></radialGradient>`).join('')}</defs>${g}${v}</svg><div class="leg">${L.map(([k,n])=>`<button data-k="${k}"><span class="dot" style="--g:${COL[k].g};--g2:${COL[k].g2}"></span>${({rouge:'Rouges',blanc:'Blancs',rose:'Rosés',effervescent:'Champagnes'})[k]||COL[k].l} <b>${n}</b></button>`).join('')}</div></div>`}
+function lierCasier(box){const B=[...box.querySelectorAll('.leg button')];B.forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');B.forEach(x=>x.classList.toggle('on',on&&x===b));box.querySelectorAll('.casier g').forEach(g=>g.style.opacity=!on||g.dataset.k===b.dataset.k?'':'.16');vibrate()})}
 const rowHTML=w=>`<div class="row" data-id="${w.id}"><button class="del" aria-label="Supprimer"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Supprimer</span></button><button class="fg"><span class="thumb thb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span>${fmtBadge(w)?`<span class="fpill">${esc(fmtBadge(w))}</span>`:''}<span class="rs">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${w.emplacement?`<span class="loc">📍 ${esc(w.emplacement)}</span>`:''}${apogee(w)?`<span class="ap ${apogee(w).c}">${esc(apogee(w).t)}</span>`:''}</span><span class="qty">${+w.qty||0}<small>bout.</small></span></button></div>`;
 function renderCave(){
-  const box=$('#wheel'),tot=cnt(wines);
+  const box=$('#wheel'),tot=cnt(wines);if(!allumee&&wines.length)allumer();
   if(nav.c&&!wines.some(w=>w.couleur===nav.c))nav={c:null,r:null};
   if(nav.r&&!wines.some(w=>w.couleur===nav.c&&macro(w)===nav.r))nav.r=null;
   $('#hint').style.display=nav.r?'':'none';$('#list').innerHTML='';
@@ -497,9 +614,9 @@ function renderCave(){
   if(!nav.c){ /* accueil : grandes catégories */
     const nS=wines.filter(isSpi).length,nV=wines.length-nS;$('#stats').innerHTML=wines.length?`<b>${tot}</b> bouteilles${nV?` · <b>${plural(nV,'vin')}</b>`:''}${nS?` · <b>${nS} spiritueux</b>`:''}`:'Votre cave est vide pour le moment';
     const urg=wines.filter(w=>(+w.qty||0)>0&&['late','soon'].includes(etat(w)));
-    box.innerHTML=(urg.length?`<button class="soonbar" id="soonbar"><span>🍷 <b>${plural(cnt(urg),'bouteille')}</b> à ouvrir bientôt</span><span>›</span></button>`:'')+CATS.filter(c=>c.k!=='liquoreux'||wines.some(w=>w.couleur==='liquoreux')).map(c=>{const ws=wines.filter(w=>w.couleur===c.k);
-      const pics=ws.filter(hasPic).filter(w=>!w.photo_full).sort((a,b)=>(+b.qty||0)-(+a.qty||0)).slice(0,4);
-      return `<button class="cat${ws.length?'':' empty'}" data-c="${c.k}" style="background:${c.bg}"><span class="ct"><b>${esc(c.l)}</b><i>${ws.length?`${plural(cnt(ws),'bouteille')} · ${motV(ws.length,c.k==='spiritueux')}`:'Aucun pour l’instant'}</i></span><span class="cb">${pics.map((w,i)=>`<img src="${esc(w.photo)}" alt="" style="--i:${i}">`).join('')}</span>${ws.length?'<span class="go">›</span>':''}</button>`}).join('');
+    box.innerHTML=(urg.length?`<button class="soonbar" id="soonbar"><span>🍷 <b>${plural(cnt(urg),'bouteille')}</b> à ouvrir bientôt</span><span>›</span></button>`:'')+CATS.filter(c=>c.k!=='liquoreux'||wines.some(w=>w.couleur==='liquoreux')).map((c,k)=>{const ws=wines.filter(w=>w.couleur===c.k);
+      const pics=ws.filter(w=>!w.photo_full).sort((a,b)=>hasPic(b)-hasPic(a)||(+b.qty||0)-(+a.qty||0)).slice(0,4);
+      return `<button class="cat${ws.length?'':' empty'}" data-c="${c.k}" style="--lum:${LUM[c.k]};--k:${k}"><span class="nuit"></span><span class="ct"><b>${esc(c.l)}</b><i>${ws.length?`${plural(cnt(ws),'bouteille')}<br>${motV(ws.length,c.k==='spiritueux')}`:'Aucun pour l’instant'}</i></span><span class="cb">${pics.map((w,i)=>hasPic(w)?`<img src="${esc(w.photo)}" alt="" style="--i:${i}">`:bottleSVG(w).replace('<svg ',`<svg style="--i:${i}" `)).join('')}</span>${ws.length?'<span class="go">›</span>':''}</button>`}).join('');
     if(!wines.length)box.insertAdjacentHTML('beforeend',achatVide());
     return}
   const inC=wines.filter(w=>w.couleur===nav.c);
@@ -515,10 +632,10 @@ function renderCave(){
   for(const w of L){const s=subreg(w);if(s&&s!==last){h+=`<h3 class="subh">${esc(s)}</h3>`;last=s}
     h+=rowHTML(w)}
   $('#list').innerHTML=h;document.querySelectorAll('#list .row').forEach(bindSwipe)}
-function goNav(n){nav=n;renderCave();window.scrollTo({top:0})}
+function goNav(n){nav=n;renderCave();allumer();window.scrollTo({top:0})}
 $('#wheel').addEventListener('click',e=>{if(e.target.closest('#soonbar')){go('boire');return}const c=e.target.closest('.cat');if(c&&!c.classList.contains('empty')){goNav({c:c.dataset.c,r:null});return}
   const h=e.target.closest('.shh');if(h){goNav({c:nav.c,r:h.dataset.r});return}
-  const n=e.target.closest('.niche');if(n)openWine(n.dataset.id)});
+  const n=e.target.closest('.niche');if(n)openWine(n.dataset.id,n)});
 $('#srch').addEventListener('input',()=>renderCave());
 $('#locs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;$('#srch').value=nrm($('#srch').value).trim()===nrm(b.dataset.l).trim()?'':b.dataset.l;renderCave()});
 $('#backwrap').addEventListener('click',e=>{if(e.target.closest('#back'))goNav(nav.r?{c:nav.c,r:null}:{c:null,r:null})});
@@ -531,7 +648,7 @@ function bindSwipe(row){const fg=row.querySelector('.fg');let x0,y0,lock,dx=0,ba
     if(lock!=='x')return;dx=Math.min(0,Math.max(-150,base+mx));fg.style.transform=`translateX(${dx}px)`});
   const end=()=>{if(x0==null)return;x0=null;if(lock==='x'){fg.style.transition='';const open=dx<-50;row.classList.toggle('open',open);fg.style.transform=open?'translateX(-110px)':'';if(open)vibrate();row.dataset.sw=1;setTimeout(()=>delete row.dataset.sw,250)}};
   row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
-  fg.addEventListener('click',()=>{if(row.dataset.sw)return;if(row.classList.contains('open')){closeRows();return}openWine(row.dataset.id)});
+  fg.addEventListener('click',()=>{if(row.dataset.sw)return;if(row.classList.contains('open')){closeRows();return}openWine(row.dataset.id,row)});
   row.querySelector('.del').addEventListener('click',()=>askDelete(row.dataset.id));
 }
 async function askDelete(id){const w=wines.find(x=>x.id===id);if(!w)return;
@@ -542,16 +659,17 @@ async function askDelete(id){const w=wines.find(x=>x.id===id);if(!w)return;
 function openSheet(html){const s=$('#sheet');s.innerHTML=html;s.scrollTop=0;$('#veil').classList.add('on');s.classList.add('on');document.body.style.overflow='hidden'}
 function closeSheet(){$('#sheet').classList.remove('on');$('#veil').classList.remove('on');document.body.style.overflow=''}
 $('#veil').onclick=closeSheet;
-function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apogee(w),c=C(w),spi=isSpi(w);
-  const info=spi?[['Emplacement',w.emplacement],['Format',w.format],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Type',guessSpi(w)],['Âge',w.age],['Degré',w.degre?String(w.degre).replace('.',',')+' %':''],['Distillerie / maison',w.nom!==w.domaine?w.domaine:''],['Appellation',w.appellation],['Origine',[w.region,w.pays].filter(Boolean).join(', ')],['Millésime',w.annee],['Service',w.temperature]].filter(x=>x[1]):[['Emplacement',w.emplacement],['Format',w.format],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Appellation',w.appellation],['Domaine',w.nom!==w.domaine?w.domaine:''],['Région',[w.region,w.pays&&w.pays!=='France'?w.pays:null].filter(Boolean).join(', ')],['Cépages',w.cepages],['Millésime',w.annee],['À boire',w.garde_de&&w.garde_a?`${w.garde_de} – ${w.garde_a}`:''],['Service',w.temperature]].filter(x=>x[1]);
+function openWine(id,from){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apogee(w),c=C(w),spi=isSpi(w);
+  const info=spi?[['Emplacement',w.emplacement],['Format',w.format],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Type',guessSpi(w)],['Âge',w.age],['Degré',w.degre?String(w.degre).replace('.',',')+' %':''],['Distillerie / maison',w.nom!==w.domaine?w.domaine:''],['Appellation',w.appellation],['Origine',[w.region,w.pays].filter(Boolean).join(', ')],['Millésime',w.annee],['Service',w.temperature]].filter(x=>x[1]):[['Emplacement',w.emplacement],['Format',w.format],['Prix d\'achat',prixOf(w)?euro(prixOf(w))+' la bouteille':''],['Appellation',w.appellation],['Domaine',w.nom!==w.domaine?w.domaine:''],['Région',[w.region,w.pays&&w.pays!=='France'?w.pays:null].filter(Boolean).join(', ')],['Cépages',w.cepages],['Millésime',w.annee],['Service',w.temperature]].filter(x=>x[1]);
   openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div>
-  <div class="dhero" style="--glow:${c.glow}">${w.photo_full&&!String(w.photo||'').startsWith('data:')?`<img src="${esc(w.photo_full)}" alt="" style="border-radius:14px;max-width:86%;object-fit:contain">`:visual(w)}</div>
+  <div class="dhero${w.photo_full&&!String(w.photo||'').startsWith('data:')?'':' scene'}" style="--glow:${c.glow};--lum:${LUM[w.couleur]||LUM.rouge}"${mill(w)}>${w.photo_full&&!String(w.photo||'').startsWith('data:')?`<img src="${esc(w.photo_full)}" alt="" style="border-radius:14px;max-width:86%;object-fit:contain">`:visual(w)}</div>
   <div class="dbody">
     ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}
     <h2>${esc(title(w))}</h2>${w.cuvee?`<div class="dom" style="color:var(--ink);font-family:var(--serif);font-size:22px;margin:-2px 0 10px">${esc(w.cuvee)}</div>`:''}
     <div class="badges"><span class="bd"><span class="dot" style="--g:${c.g};--g2:${c.g2}"></span>${spi?esc(guessSpi(w)):c.l}</span>${spi&&w.age?`<span class="bd">${esc(w.age)}</span>`:''}${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}${fmtBadge(w)?`<span class="bd fbd">${esc(fmtBadge(w))}</span>`:''}${ap?`<span class="bd ${ap.c}">${esc(ap.t)}</span>`:''}</div>
     <div class="stock"><div class="step" style="border:0"><span class="l">Bouteilles<br>en cave</span><div class="stepper"><button data-q="-1" aria-label="Une de moins">−</button><output id="dq">${+w.qty||0}</output><button data-q="1" aria-label="Une de plus">+</button></div></div>
     ${spi?`<div class="niv"><span class="l">Bouteille ouverte</span><div class="nivb">${NIVEAUX.map(([k,l])=>`<button class="dish${(w.niveau||'pleine')===k?' on':''}" data-n="${k}">${l}</button>`).join('')}</div></div><button class="big" id="open1">Bouteille terminée</button>`:`<button class="big" id="open1">J'ouvre une bouteille</button>`}</div>
+    ${timeline(w)&&!spi?`<div class="fen ${etat(w)}"><b>À boire entre ${esc(w.garde_de)} et ${esc(w.garde_a)}</b>${timeline(w)}</div>`:''}
     ${(()=>{const l=lienVin(w);if(!l)return '';const fin=spi?((+w.qty||0)<=1&&['moitie','fin'].includes(w.niveau)):(+w.qty||0)<=1;if(!fin)return '';
       return `<div class="achat">${arow(spi?'Bientôt la fin de la bouteille':'C\'est votre dernière bouteille',(spi?'En racheter, ou découvrir un autre ':'Trouver des ')+(l.libelle||'bouteilles')+(l.partenaire?' · chez '+l.partenaire:''),l.url)}${EVIN()}</div>`})()}
     ${w.accords&&w.accords.length?`<h3 style="margin-top:26px">Avec quoi le servir</h3><div class="pairs">${w.accords.map(a=>`<div class="pair">${esc(a)}</div>`).join('')}</div>`:''}
@@ -573,14 +691,14 @@ function openWine(id){const w=wines.find(x=>x.id===id);if(!w)return;const ap=apo
     rateSheet(snap,w.id,reste)};
   $('#rm').onclick=()=>askDelete(w.id);
   $('#edit1').onclick=()=>editWine(w.id);
-  $('#rephoto').onclick=()=>photoChoice(w.id);
+  $('#rephoto').onclick=()=>photoChoice(w.id);vol(from);
 }
-async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o)o.textContent=q;vibrate();renderCave()}
+async function setQty(w,q){q=Math.max(0,Math.min(999,q));w.qty=q;await dbPut(w);const o=$('#dq');if(o){o.textContent=q;o.classList.remove('bond');void o.offsetWidth;o.classList.add('bond')}vibrate();renderCave()}
 
 const OCCS=['En famille','Entre amis','Une fête','Un soir comme les autres'];
 function rateSheet(snap,wid,reste){let note=0;
-  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><h2>Santé ! 🍷</h2>
-  <p class="sub">${reste?`Il vous en reste ${plural(reste,'bouteille')}.`:'C\'était la dernière bouteille.'} Voulez-vous garder un souvenir de ce vin ?</p>
+  openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div><div class="set"><div class="sante">${verreSVG(snap)}<h2>Santé !</h2></div>
+  <p class="sub" style="text-align:center">${reste?`Il vous en reste ${plural(reste,'bouteille')}.`:'C\'était la dernière bouteille.'} Voulez-vous garder un souvenir de ce vin ?</p>
   <div class="card"><b>${esc(title(snap))}</b><p style="margin:4px 0 0">${esc(subline(snap))}</p></div>
   <h3>Votre note</h3><div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} étoile${n>1?'s':''} sur 5">★</button>`).join('')}</div>
   <label class="lbl">L'occasion<input id="r_occ" placeholder="ex. Anniversaire de Paul"></label>
@@ -597,7 +715,7 @@ function rateSheet(snap,wid,reste){let note=0;
 function starsHTML(n){return n?`<span class="hs">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:''}
 function openBue(id){const e=bues.find(x=>x.id===id);if(!e)return;const w=Object.assign({id:'b'+e.id},e.vin),c=C(w);
   openSheet(`<div class="grab"><i></i><button class="x" aria-label="Fermer">×</button></div>
-  <div class="dhero" style="--glow:${c.glow}">${visual(w)}</div><div class="dbody">
+  <div class="dhero scene" style="--glow:${c.glow};--lum:${LUM[w.couleur]||LUM.rouge}"${mill(w)}>${visual(w)}</div><div class="dbody">
   ${w.nom&&w.domaine&&w.domaine!==w.nom?`<div class="dom">${esc(w.domaine)}</div>`:''}<h2>${esc(title(w))}</h2>
   <div class="badges"><span class="bd">Ouverte le ${esc(dateFR(e.date))}</span>${w.annee?`<span class="bd">${esc(w.annee)}</span>`:''}</div>
   ${e.note?`<h3 style="margin-top:20px">Votre note</h3><div style="font-size:30px">${starsHTML(e.note)}</div>`:''}
@@ -818,15 +936,15 @@ $('#dishes').addEventListener('click',e=>{const b=e.target.closest('.dish');if(b
 function curated(p){const box=$('#picks');const pick=p.choix.map(id=>wines.find(w=>w.id===id&&(+w.qty||0)>0)).filter(Boolean).slice(0,3);
   if(pick.length<3){const more=localPairing(p.plat,wines.filter(w=>(+w.qty||0)>0&&!pick.includes(w))).choix.map(c=>wines.find(w=>w.id===c.id));pick.push(...more.slice(0,3-pick.length))}
   const why=(w,i)=>{const ap=apogee(w);const acc=(w.accords||[])[0];return (i===0?'Le premier choix de votre cave pour ce plat.':'Une très belle alternative.')+(ap&&ap.c==='good'?' À son apogée.':ap&&ap.c==='late'?' À boire vite.':'')+(acc?` Idéal aussi avec : ${acc.toLowerCase()}.`:'')};
-  box.innerHTML=(p.conseil?`<p class="tip">${esc(p.conseil)}</p>`:'')+pick.map((w,i)=>`<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(why(w,i))}</span></span></button>`).join('')+envies();
-  box.querySelectorAll('.pick').forEach(x=>x.onclick=()=>openWine(x.dataset.id));wireEnvies(p.plat);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  box.innerHTML=(p.conseil?`<p class="tip">${esc(p.conseil)}</p>`:'')+pick.map((w,i)=>`<button class="pick p${i+1}" data-id="${w.id}" style="--lum:${LUM[w.couleur]||LUM.rouge};animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(why(w,i))}</span></span></button>`).join('')+envies();
+  box.querySelectorAll('.pick').forEach(x=>x.onclick=()=>openWine(x.dataset.id,x));wireEnvies(p.plat);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 
 
 /* ---------- À BOIRE ---------- */
 function etat(w){if(isSpi(w))return 'none';const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return 'none';if(Y>b)return 'late';if(b-Y<=1)return 'soon';if(Y>=a)return 'good';return 'wait'}
 const ETATS=[{k:'late',t:'À ouvrir sans tarder',p:'Leur meilleure période est passée : ne les oubliez pas.',tile:'sans tarder'},{k:'soon',t:'À boire d’ici fin '+(Y+1),p:'Elles sont à leur sommet, mais plus pour longtemps.',tile:'à boire bientôt'},{k:'good',t:'À leur meilleur',p:'Le bon moment pour les déguster, sans urgence.',tile:'à leur meilleur'},{k:'wait',t:'À garder',p:'Encore un peu de patience.',tile:'à garder'},{k:'none',t:'Sans date de garde',p:'Touchez un vin puis « Modifier » pour indiquer quand le boire.',tile:''}];
 function timeline(w){const a=+w.garde_de,b=+w.garde_a;if(!a||!b)return '';const lo=Math.min(a,Y)-1,hi=Math.max(b,Y)+1,sp=hi-lo,pc=x=>((x-lo)/sp*100).toFixed(1);
-  return `<span class="tl"><i style="left:${pc(a)}%;width:${(pc(b+1)-pc(a)).toFixed(1)}%"></i><u style="left:calc(${pc(Y+.5)}% - 1px)"></u></span><span class="tlx"><span>${a}</span><span>aujourd’hui</span><span>${b}</span></span>`}
+  return `<span class="tln"><em style="left:${Math.min(84,Math.max(16,+pc(Y+.5)))}%">aujourd’hui</em></span><span class="tl"><i style="left:${pc(a)}%;width:${(pc(b+1)-pc(a)).toFixed(1)}%"></i><u style="left:calc(${pc(Y+.5)}% - 1px)"></u></span><span class="tlx"><span>${a}</span><span>${b}</span></span>`}
 function renderBoire(){const st=wines.filter(w=>(+w.qty||0)>0&&!isSpi(w));const by={};ETATS.forEach(e=>by[e.k]=st.filter(w=>etat(w)===e.k).sort((x,y)=>(+x.garde_a||9999)-(+y.garde_a||9999)));
   $('#btiles').innerHTML=st.length?ETATS.filter(e=>e.k!=='none').map(e=>`<button class="tile ${e.k}${by[e.k].length?'':' zero'}" data-g="${e.k}"><b>${cnt(by[e.k])}</b><span>${cnt(by[e.k])>1?'bouteilles':'bouteille'} ${e.tile}</span></button>`).join(''):'';
   const pret=k=>cnt(st.filter(w=>w.couleur===k&&['late','soon','good'].includes(etat(w))));
@@ -834,7 +952,7 @@ function renderBoire(){const st=wines.filter(w=>(+w.qty||0)>0&&!isSpi(w));const 
   $('#bmanque').innerHTML=manque.length?`<div class="achat">${manque.map(k=>`<div class="arow"><div><b>Aucun ${esc(COUL_L[k].replace(/s$/,''))} prêt à boire</b><span>${esc('Votre cave n\'a pas de '+COUL_L[k]+' à leur bonne période en ce moment'+(LIENS.couleurs[k].partenaire?' · chez '+LIENS.couleurs[k].partenaire:''))}</span></div><button class="buy" data-u="${esc(LIENS.couleurs[k].url)}">Où l'acheter ?</button></div>`).join('')}${mentionHTML()}</div>`:'';
   $('#bmanque').querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));
   $('#blist').innerHTML=st.length?ETATS.filter(e=>by[e.k].length).map(e=>`<section class="grp ${e.k}" id="g-${e.k}"><h2>${e.t}</h2><p>${e.p}</p>${by[e.k].map(w=>`<button class="brow ${e.k}" data-id="${w.id}"><span class="th">${visual(w)}</span><span><span class="n">${esc(title(w))}</span><span class="s">${esc([w.cuvee,w.nom!==w.domaine?w.domaine:null,w.annee].filter(Boolean).join(' · '))}</span>${timeline(w)}</span><span class="q">${+w.qty||0}<small>bout.</small></span></button>`).join('')}</section>`).join(''):'<p class="summ">Votre cave est vide pour le moment. Ajoutez une bouteille avec le bouton du milieu.</p>';
-  document.querySelectorAll('#v-boire .brow').forEach(b=>b.onclick=()=>openWine(b.dataset.id));
+  document.querySelectorAll('#v-boire .brow').forEach(b=>b.onclick=()=>openWine(b.dataset.id,b));
   document.querySelectorAll('#btiles .tile').forEach(t=>t.onclick=()=>{const g=$('#g-'+t.dataset.g);if(g)g.scrollIntoView({behavior:'smooth',block:'start'})})}
 
 /* ---------- BILAN ---------- */
@@ -842,20 +960,19 @@ const FAMS=[['Digestif',['__spi'],'Digestif','un cognac, un armagnac, un vieux r
 function bars(rows,col){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>`<div class="bar"><span>${esc(r[0])}</span><span class="tr"><i style="width:${(r[1]/mx*100).toFixed(0)}%;background:${r[2]||col}"></i></span><em>${r[1]}</em></div>`).join('')}
 function renderBilan(){const st=wines.filter(w=>(+w.qty||0)>0),box=$('#bilan');
   if(!st.length){box.innerHTML='<p class="summ">Votre cave est vide pour le moment. Ajoutez une bouteille avec le bouton du milieu.</p>'+histHTML();box.querySelectorAll('.hist').forEach(b=>b.onclick=()=>openBue(b.dataset.b));return}
-  const byCol=ORDER.map(k=>[COL[k].l==='Champagne'?'Champagnes':COL[k].l,cnt(st.filter(w=>w.couleur===k)),COL[k].g2]).filter(r=>r[1]);
   const rg={};st.forEach(w=>{const m=macro(w);rg[m]=(rg[m]||0)+(+w.qty||0)});const byReg=Object.entries(rg).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const AG=[['Moins de 3 ans',a=>a<3],['3 à 7 ans',a=>a>=3&&a<=7],['8 à 15 ans',a=>a>=8&&a<=15],['Plus de 15 ans',a=>a>15]];
   const byAge=AG.map(([l,f])=>[l,cnt(st.filter(w=>w.annee&&f(Y-w.annee))),'#d4b27a']);const nv=cnt(st.filter(w=>!w.annee));if(nv)byAge.push(['Sans millésime',nv,'#8a7a6e']);
   const fam=FAMS.map(([n,tags,dish,idee])=>({n,dish,idee,c:n==='Digestif'?cnt(st.filter(isSpi)):cnt(st.filter(w=>(w.tags||[]).some(t=>tags.includes(t))))}));const LF=(LIENS&&LIENS.familles)||{};
   const ko=fam.filter(f=>!f.c),low=fam.filter(f=>f.c>0&&f.c<4);
-  let sum=`Votre cave couvre <b>${fam.length-ko.length} familles de plats sur ${fam.length}</b>.`;
+  let sum=`Votre cave couvre <b>${fam.length-ko.length} famille${fam.length-ko.length>1?'s':''} de plats sur ${fam.length}</b>.`;
   if(ko.length)sum+=` Il vous manque des vins pour : <b>${ko.map(f=>f.n.toLowerCase()).join(', ')}</b>.`;else sum+=' Bravo, rien ne manque !';
   if(low.length)sum+=` Un peu juste pour : ${low.map(f=>f.n.toLowerCase()).join(', ')}.`;
-  box.innerHTML=`<div class="bsec"><h2>Ce qui manque</h2><p>Pour chaque famille de plats, le nombre de bouteilles qui vont bien avec.</p><div class="summ">${sum}</div><div class="fams" style="margin-top:12px">${fam.sort((a,b)=>a.c-b.c).map(f=>`<button class="fam ${f.c?(f.c<4?'low':'ok'):'ko'}" data-d="${esc(f.dish)}" data-c="${f.c}"><b>${esc(f.n)}</b><span class="c">${f.c}</span><span class="t">${f.c?(f.c<4?'Un peu juste':plural(f.c,'bouteille')):'Il en manque'}</span>${f.c<4?`<span class="i">Idée : ${esc(f.idee)}</span>`:''}${f.c<4&&LF[f.n]&&LF[f.n].url?`<span class="buyx fbuy" role="button" data-u="${esc(LF[f.n].url)}">Où l'acheter ?</span>`:''}</button>`).join('')}</div>${fam.some(f=>f.c<4&&LF[f.n])?EVIN():''}</div>
-  ${valeurHTML(st)}<div class="bsec"><h2>Par couleur</h2>${bars(byCol)}</div>
+  box.innerHTML=`${casierHTML(st)}<div class="bsec"><h2>Ce qui manque</h2><p>Pour chaque famille de plats, le nombre de bouteilles qui vont bien avec.</p><div class="summ">${sum}</div><div class="fams" style="margin-top:12px">${fam.sort((a,b)=>a.c-b.c).map(f=>`<button class="fam ${f.c?(f.c<4?'low':'ok'):'ko'}" data-d="${esc(f.dish)}" data-c="${f.c}"><b>${esc(f.n)}</b><span class="c">${f.c}</span><span class="t">${f.c?(f.c<4?'Un peu juste':plural(f.c,'bouteille')):'Il en manque'}</span>${f.c<4?`<span class="i">Idée : ${esc(f.idee)}</span>`:''}${f.c<4&&LF[f.n]&&LF[f.n].url?`<span class="buyx fbuy" role="button" data-u="${esc(LF[f.n].url)}">Où l'acheter ?</span>`:''}</button>`).join('')}</div>${fam.some(f=>f.c<4&&LF[f.n])?EVIN():''}</div>
+  ${valeurHTML(st)}
   <div class="bsec"><h2>Par région</h2>${bars(byReg.map(r=>[r[0],r[1],'#b8935a']))}</div>
   <div class="bsec"><h2>Par âge</h2>${bars(byAge)}</div>${histHTML()}`;
-  box.querySelectorAll('.hist').forEach(b=>b.onclick=()=>openBue(b.dataset.b));
+  lierCasier(box);box.querySelectorAll('.hist').forEach(b=>b.onclick=()=>openBue(b.dataset.b));
   box.querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));
   box.querySelectorAll('.fam').forEach(b=>b.onclick=()=>{if(+b.dataset.c){go('food');$('#dish').value=b.dataset.d;suggest(b.dataset.d)}})}
 $('#foodform').addEventListener('submit',e=>{e.preventDefault();const v=$('#dish').value.trim();if(v){$('#dish').blur();suggest(v)}});
@@ -877,8 +994,8 @@ Réponds UNIQUEMENT en JSON : {"choix":[{"id":"…","pourquoi":"une phrase simpl
   else if(RELAIS&&ls('mc2_premium')==='1'){try{const list=stock.map(w=>({id:w.id,vin:title(w),domaine:w.domaine,appellation:w.appellation,annee:w.annee,couleur:w.couleur,cepages:w.cepages,boire:w.garde_de&&w.garde_a?`${w.garde_de}-${w.garde_a}`:'',accords:w.accords}));
     const d=await relais('/v1/repas',{plat:dish,cave:list,envie:coul||''});res={choix:(d.choix||[]).filter(c=>stock.find(w=>w.id===c.id)).slice(0,3),conseil:d.conseil}}catch(e){console.error(e)}}
   if(!res||!res.choix.length)res=localPairing(dish,stock);
-  box.innerHTML=(res.conseil?`<p class="tip">${esc(res.conseil)}</p>`:'')+res.choix.map((c,i)=>{const w=stock.find(x=>x.id===c.id);return `<button class="pick" data-id="${w.id}" style="animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(c.pourquoi)}</span></span></button>`}).join('')+((res.faible&&!coul)?(()=>{const f=famDuPlat(dish),L=LIENS&&LIENS.familles;if(!f||!L||!L[f])return '';return `<div class="achat" style="margin-top:20px"><div class="arow"><div><b>Rien d'idéal dans votre cave pour ce plat</b><span>${esc('Famille : '+f.toLowerCase()+(L[f].partenaire?' · chez '+L[f].partenaire:''))}</span></div><button class="buy" data-u="${esc(L[f].url)}">Où l'acheter ?</button></div>${mentionHTML()}</div>`})():'')+envies(coul);
-  box.querySelectorAll('.pick').forEach(p=>p.onclick=()=>openWine(p.dataset.id));box.querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));wireEnvies(dish);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+  box.innerHTML=(res.conseil?`<p class="tip">${esc(res.conseil)}</p>`:'')+res.choix.map((c,i)=>{const w=stock.find(x=>x.id===c.id);return `<button class="pick p${i+1}" data-id="${w.id}" style="--lum:${LUM[w.couleur]||LUM.rouge};animation-delay:${i*120}ms"><span class="medal">${i+1}</span><span class="thumb">${visual(w)}</span><span class="ri"><span class="rn">${esc(title(w))}</span><span class="rs">${esc(subline(w))}</span><span class="why" style="display:block">${esc(c.pourquoi)}</span></span></button>`}).join('')+((res.faible&&!coul)?(()=>{const f=famDuPlat(dish),L=LIENS&&LIENS.familles;if(!f||!L||!L[f])return '';return `<div class="achat" style="margin-top:20px"><div class="arow"><div><b>Rien d'idéal dans votre cave pour ce plat</b><span>${esc('Famille : '+f.toLowerCase()+(L[f].partenaire?' · chez '+L[f].partenaire:''))}</span></div><button class="buy" data-u="${esc(L[f].url)}">Où l'acheter ?</button></div>${mentionHTML()}</div>`})():'')+envies(coul);
+  box.querySelectorAll('.pick').forEach(p=>p.onclick=()=>openWine(p.dataset.id,p));box.querySelectorAll('.buy').forEach(b=>b.onclick=()=>ouvrirLien(b.dataset.u));wireEnvies(dish);setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 function localPairing(dish,stock){const t=dish.toLowerCase();const want=KW.filter(([re])=>re.test(t)).map(k=>k[1]);const words=t.split(/[^a-zàâçéèêëîïôûùüÿœ]+/).filter(x=>x.length>3);
   const sc=stock.map(w=>{let s=0,why='';const hit=(w.tags||[]).filter(x=>want.includes(x));s+=hit.length*10;
     const acc=(w.accords||[]).find(a=>words.some(x=>a.toLowerCase().includes(x)));if(acc){s+=6;why=`Accord parfait : ${acc.toLowerCase()}.`}
